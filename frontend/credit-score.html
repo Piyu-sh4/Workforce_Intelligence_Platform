@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Credit Score – Workforce Intelligence</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.07);padding:22px;margin-bottom:16px;color:#1e293b}
+.card h3{font-size:.95rem;font-weight:800;margin-bottom:16px;color:#1e293b}
+.score-ring-wrap{display:flex;flex-direction:column;align-items:center;padding:24px 0}
+.score-ring{position:relative;width:180px;height:180px}
+.score-ring svg{transform:rotate(-90deg)}
+.score-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.score-num{font-size:2.8rem;font-weight:900;color:#1e293b}
+.score-max{font-size:.78rem;color:#64748b;font-weight:600}
+.score-label{font-size:.9rem;font-weight:800;margin-top:6px}
+.grade-strip{display:flex;height:12px;border-radius:999px;overflow:hidden;margin:16px 0 8px}
+.grade-strip div{flex:1}
+.gs-poor{background:#ef4444}.gs-fair{background:#f97316}.gs-good{background:#eab308}.gs-vgood{background:#22c55e}.gs-excel{background:#16a34a}
+.grade-labels{display:flex;justify-content:space-between;font-size:.65rem;color:#94a3b8;font-weight:600;margin-bottom:16px}
+.factor-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.factor-card{border:1.5px solid #e2e8f0;border-radius:10px;padding:14px;background:#f8fafc}
+.factor-title{font-size:.78rem;font-weight:700;color:#64748b;margin-bottom:6px}
+.factor-bar{height:7px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-bottom:4px}
+.factor-fill{height:100%;border-radius:999px;transition:width .6s}
+.factor-val{font-size:.75rem;font-weight:700}
+.eligibility-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+.elig-card{border-radius:12px;padding:16px;text-align:center}
+.elig-amount{font-size:1.4rem;font-weight:900;color:#1e293b}
+.elig-type{font-size:.75rem;font-weight:700;margin-top:4px}
+.elig-rate{font-size:.7rem;color:#64748b;margin-top:2px}
+.tip-list{display:flex;flex-direction:column;gap:10px}
+.tip-item{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1.5px solid #e2e8f0;border-radius:10px;background:#f8fafc}
+.tip-icon{font-size:1.3rem;flex-shrink:0}
+.tip-text{font-size:.82rem;color:#334155;line-height:1.5}
+.tip-title{font-weight:700;color:#1e293b;margin-bottom:2px}
+.history-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f1f5f9;font-size:.82rem}
+.history-row:last-child{border:none}
+.toast{position:fixed;bottom:24px;right:24px;background:#1e293b;color:#fff;padding:12px 22px;border-radius:12px;font-size:.87rem;font-weight:600;z-index:9999;transform:translateY(80px);opacity:0;transition:all .3s}
+.toast.show{transform:translateY(0);opacity:1}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-brand">⚡ Workforce Intelligence</div>
+  <div class="nav-info">
+    <a href="employee-dashboard.html" class="btn btn-sm btn-outline">← Dashboard</a>
+    <span id="userName" class="nav-user"></span>
+    <button onclick="logout()" class="btn btn-sm btn-outline">Logout</button>
+  </div>
+</nav>
+
+<div style="max-width:900px;margin:0 auto;padding:24px">
+  <div style="margin-bottom:20px">
+    <h1 style="font-size:1.5rem;font-weight:900;color:#1e293b">📊 Financial Health & Credit Score</h1>
+    <p style="color:#64748b;font-size:.9rem">Internal financial health score · Loan eligibility · Improvement tips</p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 2fr;gap:16px;margin-bottom:16px">
+    <!-- Score Ring -->
+    <div class="card" style="text-align:center">
+      <h3 style="text-align:center">🎯 Your Score</h3>
+      <div class="score-ring-wrap">
+        <div class="score-ring">
+          <svg width="180" height="180" viewBox="0 0 180 180">
+            <circle cx="90" cy="90" r="75" fill="none" stroke="#e2e8f0" stroke-width="14"/>
+            <circle cx="90" cy="90" r="75" fill="none" stroke="url(#scoreGrad)" stroke-width="14"
+              stroke-dasharray="471" stroke-dashoffset="id:scoreOffset" stroke-linecap="round" id="scoreArc"/>
+            <defs><linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" style="stop-color:#22c55e"/>
+              <stop offset="100%" style="stop-color:#2563eb"/>
+            </linearGradient></defs>
+          </svg>
+          <div class="score-center">
+            <div class="score-num" id="scoreNum">742</div>
+            <div class="score-max">out of 900</div>
+          </div>
+        </div>
+        <div class="score-label" id="scoreLabel" style="color:#16a34a">Very Good</div>
+        <div style="font-size:.78rem;color:#64748b;margin-top:4px">Better than 68% of employees</div>
+      </div>
+      <div class="grade-strip">
+        <div class="gs-poor"></div><div class="gs-fair"></div><div class="gs-good"></div><div class="gs-vgood"></div><div class="gs-excel"></div>
+      </div>
+      <div class="grade-labels"><span>Poor<br>300</span><span>Fair<br>450</span><span>Good<br>600</span><span>V.Good<br>750</span><span>Excellent<br>900</span></div>
+      <div style="font-size:.72rem;color:#94a3b8">⚠️ Demo Score — Internal platform metric. Not a CIBIL score.</div>
+    </div>
+
+    <!-- Score Factors -->
+    <div class="card">
+      <h3>📈 Score Factors</h3>
+      <div class="factor-grid" id="factorGrid">
+        <div class="factor-card">
+          <div class="factor-title">Salary History</div>
+          <div class="factor-bar"><div class="factor-fill" style="width:90%;background:#16a34a"></div></div>
+          <div class="factor-val" style="color:#16a34a">Excellent · 90/100</div>
+          <div style="font-size:.7rem;color:#64748b;margin-top:3px">36 months of consistent salary</div>
+        </div>
+        <div class="factor-card">
+          <div class="factor-title">Loan Repayment</div>
+          <div class="factor-bar"><div class="factor-fill" style="width:100%;background:#2563eb"></div></div>
+          <div class="factor-val" style="color:#2563eb">Perfect · 100/100</div>
+          <div style="font-size:.7rem;color:#64748b;margin-top:3px">No missed EMIs on record</div>
+        </div>
+        <div class="factor-card">
+          <div class="factor-title">Attendance Record</div>
+          <div class="factor-bar"><div class="factor-fill" style="width:82%;background:#16a34a"></div></div>
+          <div class="factor-val" style="color:#16a34a">Good · 82/100</div>
+          <div style="font-size:.7rem;color:#64748b;margin-top:3px">94% attendance this year</div>
+        </div>
+        <div class="factor-card">
+          <div class="factor-title">Credit Utilization</div>
+          <div class="factor-bar"><div class="factor-fill" style="width:65%;background:#eab308"></div></div>
+          <div class="factor-val" style="color:#eab308">Moderate · 65/100</div>
+          <div style="font-size:.7rem;color:#64748b;margin-top:3px">1 active loan (₹8L remaining)</div>
+        </div>
+        <div class="factor-card">
+          <div class="factor-title">Tenure with Company</div>
+          <div class="factor-bar"><div class="factor-fill" style="width:76%;background:#16a34a"></div></div>
+          <div class="factor-val" style="color:#16a34a">Good · 76/100</div>
+          <div style="font-size:.7rem;color:#64748b;margin-top:3px">3.2 years at TechCorp</div>
+        </div>
+        <div class="factor-card">
+          <div class="factor-title">Performance Score</div>
+          <div class="factor-bar"><div class="factor-fill" style="width:84%;background:#2563eb"></div></div>
+          <div class="factor-val" style="color:#2563eb">Very Good · 84/100</div>
+          <div style="font-size:.7rem;color:#64748b;margin-top:3px">Avg 84% across last 4 reviews</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loan Eligibility -->
+  <div class="card">
+    <h3>💰 Loan Eligibility Based on Your Score</h3>
+    <div class="eligibility-grid">
+      <div class="elig-card" style="background:#eff6ff;border:1.5px solid #93c5fd">
+        <div style="font-size:1.6rem;margin-bottom:4px">🏠</div>
+        <div class="elig-amount">₹30,60,000</div>
+        <div class="elig-type" style="color:#1d4ed8">Home Loan</div>
+        <div class="elig-rate">@ 8.0% p.a.</div>
+      </div>
+      <div class="elig-card" style="background:#f0fdf4;border:1.5px solid #86efac">
+        <div style="font-size:1.6rem;margin-bottom:4px">🚗</div>
+        <div class="elig-amount">₹15,30,000</div>
+        <div class="elig-type" style="color:#15803d">Vehicle Loan</div>
+        <div class="elig-rate">@ 9.0% p.a.</div>
+      </div>
+      <div class="elig-card" style="background:#fef9c3;border:1.5px solid #fde047">
+        <div style="font-size:1.6rem;margin-bottom:4px">🎓</div>
+        <div class="elig-amount">₹10,20,000</div>
+        <div class="elig-type" style="color:#854d0e">Education Loan</div>
+        <div class="elig-rate">@ 8.5% p.a.</div>
+      </div>
+      <div class="elig-card" style="background:#fff7ed;border:1.5px solid #fed7aa">
+        <div style="font-size:1.6rem;margin-bottom:4px">👤</div>
+        <div class="elig-amount">₹5,10,000</div>
+        <div class="elig-type" style="color:#ea580c">Personal Loan</div>
+        <div class="elig-rate">@ 11.0% p.a.</div>
+      </div>
+    </div>
+    <div style="font-size:.78rem;color:#64748b;margin-top:4px">
+      * Eligibility based on gross salary ₹85,000/mo. Better score = lower interest rate.
+    </div>
+  </div>
+
+  <!-- Score History -->
+  <div class="card">
+    <h3>📅 Score History (Last 6 Months)</h3>
+    <div id="historyRows">
+      <div class="history-row"><span style="color:#64748b">June 2025</span><div style="display:flex;align-items:center;gap:10px"><div style="width:120px;height:7px;background:#e2e8f0;border-radius:999px;overflow:hidden"><div style="width:82%;height:100%;background:#16a34a;border-radius:999px"></div></div><b>742</b><span style="color:#16a34a;font-size:.72rem">↑ +8</span></div></div>
+      <div class="history-row"><span style="color:#64748b">May 2025</span><div style="display:flex;align-items:center;gap:10px"><div style="width:120px;height:7px;background:#e2e8f0;border-radius:999px;overflow:hidden"><div style="width:81%;height:100%;background:#16a34a;border-radius:999px"></div></div><b>734</b><span style="color:#16a34a;font-size:.72rem">↑ +5</span></div></div>
+      <div class="history-row"><span style="color:#64748b">Apr 2025</span><div style="display:flex;align-items:center;gap:10px"><div style="width:120px;height:7px;background:#e2e8f0;border-radius:999px;overflow:hidden"><div style="width:80%;height:100%;background:#22c55e;border-radius:999px"></div></div><b>729</b><span style="color:#dc2626;font-size:.72rem">↓ −3</span></div></div>
+      <div class="history-row"><span style="color:#64748b">Mar 2025</span><div style="display:flex;align-items:center;gap:10px"><div style="width:120px;height:7px;background:#e2e8f0;border-radius:999px;overflow:hidden"><div style="width:81%;height:100%;background:#22c55e;border-radius:999px"></div></div><b>732</b><span style="color:#16a34a;font-size:.72rem">↑ +12</span></div></div>
+      <div class="history-row"><span style="color:#64748b">Feb 2025</span><div style="display:flex;align-items:center;gap:10px"><div style="width:120px;height:7px;background:#e2e8f0;border-radius:999px;overflow:hidden"><div style="width:80%;height:100%;background:#eab308;border-radius:999px"></div></div><b>720</b><span style="color:#16a34a;font-size:.72rem">↑ +6</span></div></div>
+      <div class="history-row"><span style="color:#64748b">Jan 2025</span><div style="display:flex;align-items:center;gap:10px"><div style="width:120px;height:7px;background:#e2e8f0;border-radius:999px;overflow:hidden"><div style="width:79%;height:100%;background:#eab308;border-radius:999px"></div></div><b>714</b><span style="color:#16a34a;font-size:.72rem">–</span></div></div>
+    </div>
+  </div>
+
+  <!-- Improvement Tips -->
+  <div class="card">
+    <h3>💡 How to Improve Your Score</h3>
+    <div class="tip-list">
+      <div class="tip-item"><div class="tip-icon">💳</div><div class="tip-text"><div class="tip-title">Reduce Credit Utilization</div>Paying down your existing vehicle loan will increase your score by an estimated +15 points.</div></div>
+      <div class="tip-item"><div class="tip-icon">✅</div><div class="tip-text"><div class="tip-title">Never Miss an EMI</div>Each on-time payment adds +2–5 points. A missed EMI can drop your score by up to 40 points.</div></div>
+      <div class="tip-item"><div class="tip-icon">📅</div><div class="tip-text"><div class="tip-title">Maintain Attendance</div>Attendance above 95% consistently adds +5 points per quarter to your score.</div></div>
+      <div class="tip-item"><div class="tip-icon">⭐</div><div class="tip-text"><div class="tip-title">Improve Performance Ratings</div>A performance score above 90% in your next review will add +8 points.</div></div>
+      <div class="tip-item"><div class="tip-icon">📈</div><div class="tip-text"><div class="tip-title">Increase Tenure</div>Every year you stay adds +10 points. Your score will hit Excellent (750+) in ~3 months at current rate.</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let token=localStorage.getItem('token');
+if(!token)location.href='login.html';
+document.getElementById('userName').textContent=localStorage.getItem('full_name')||'User';
+function logout(){localStorage.clear();location.href='login.html';}
+
+// Animate score ring
+const score=742,max=900;
+const arc=document.getElementById('scoreArc');
+const circumference=2*Math.PI*75;
+const offset=circumference-(score/max)*circumference;
+arc.style.strokeDashoffset=offset;
+</script>
+</body>
+</html>

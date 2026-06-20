@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Org Chart – Workforce Intelligence</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+.org-container{max-width:1200px;margin:0 auto;padding:24px}
+.dept-filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;background:#f1f5f9;padding:10px;border-radius:14px}
+.dept-btn{padding:7px 16px;border:none;border-radius:9px;cursor:pointer;font-size:.8rem;font-weight:700;background:transparent;color:#64748b;transition:all .2s}
+.dept-btn.active{background:#fff;color:#2563eb;box-shadow:0 2px 8px rgba(37,99,235,.12)}
+.dept-section{margin-bottom:36px}
+.dept-header{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid #e2e8f0}
+.dept-icon{font-size:1.8rem}
+.dept-name{font-size:1.1rem;font-weight:900;color:#1e293b}
+.dept-count{font-size:.78rem;color:#64748b;font-weight:600;background:#f1f5f9;padding:3px 10px;border-radius:999px}
+.levels-wrap{display:flex;flex-direction:column;gap:10px}
+.level-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.level-badge{background:#1e293b;color:#fff;font-size:.7rem;font-weight:800;padding:4px 12px;border-radius:999px;min-width:36px;text-align:center;flex-shrink:0}
+.roles-list{display:flex;flex-wrap:wrap;gap:8px;flex:1}
+.role-pill{padding:6px 14px;border-radius:10px;font-size:.78rem;font-weight:600;border:1.5px solid;cursor:default;transition:all .2s}
+.role-pill:hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,0,0,.1)}
+.eng-pill{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}
+.qa-pill{background:#f0fdf4;border-color:#86efac;color:#15803d}
+.devops-pill{background:#fff7ed;border-color:#fed7aa;color:#ea580c}
+.ai-pill{background:#f5f3ff;border-color:#c4b5fd;color:#6d28d9}
+.product-pill{background:#fef9c3;border-color:#fde047;color:#854d0e}
+.hr-pill{background:#fce7f3;border-color:#f9a8d4;color:#be185d}
+.finance-pill{background:#f0fdf4;border-color:#6ee7b7;color:#059669}
+.lead-pill{background:#fef2f2;border-color:#fca5a5;color:#dc2626}
+.search-box{background:#fff;border:1.5px solid #e2e8f0;border-radius:10px;padding:10px 16px;font-size:.88rem;width:100%;max-width:360px;margin-bottom:20px;font-family:inherit;color:#1e293b}
+.search-box:focus{outline:none;border-color:#2563eb}
+.stats-bar{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-bottom:24px}
+.stat-box{background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);padding:16px;text-align:center}
+.stat-num{font-size:1.6rem;font-weight:900;color:#2563eb}
+.stat-lbl{font-size:.72rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.04em;margin-top:3px}
+.hierarchy-view{display:none}
+.hierarchy-view.active{display:block}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-brand">⚡ Workforce Intelligence</div>
+  <div class="nav-info">
+    <a href="admin-dashboard.html" class="btn btn-sm btn-outline">← Dashboard</a>
+    <span id="userName" class="nav-user"></span>
+    <button onclick="logout()" class="btn btn-sm btn-outline">Logout</button>
+  </div>
+</nav>
+
+<div class="org-container">
+  <div style="margin-bottom:20px">
+    <h1 style="font-size:1.5rem;font-weight:900;color:#1e293b">🏢 IT Company Org Structure</h1>
+    <p style="color:#64748b;font-size:.9rem">Full hierarchy across Engineering, QA, DevOps, AI/Data, Product, HR, Finance & Leadership</p>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-box"><div class="stat-num">8</div><div class="stat-lbl">Departments</div></div>
+    <div class="stat-box"><div class="stat-num" style="color:#16a34a">80+</div><div class="stat-lbl">Designations</div></div>
+    <div class="stat-box"><div class="stat-num" style="color:#7c3aed">12</div><div class="stat-lbl">Grade Levels</div></div>
+    <div class="stat-box"><div class="stat-num" style="color:#ea580c">152</div><div class="stat-lbl">Employees</div></div>
+  </div>
+
+  <input class="search-box" placeholder="🔍 Search designation, department, or role…" oninput="filterRoles(this.value)">
+
+  <div class="dept-filter">
+    <button class="dept-btn active" onclick="showDept('all',this)">🏢 All</button>
+    <button class="dept-btn" onclick="showDept('engineering',this)">💻 Engineering</button>
+    <button class="dept-btn" onclick="showDept('qa',this)">🧪 QA</button>
+    <button class="dept-btn" onclick="showDept('devops',this)">⚙️ DevOps</button>
+    <button class="dept-btn" onclick="showDept('ai',this)">🤖 AI/Data</button>
+    <button class="dept-btn" onclick="showDept('product',this)">📦 Product</button>
+    <button class="dept-btn" onclick="showDept('hr',this)">👥 HR</button>
+    <button class="dept-btn" onclick="showDept('finance',this)">💰 Finance</button>
+    <button class="dept-btn" onclick="showDept('leadership',this)">👑 Leadership</button>
+  </div>
+
+  <div id="orgContent"></div>
+</div>
+
+<script>
+let token=localStorage.getItem('token');
+if(!token)location.href='login.html';
+document.getElementById('userName').textContent=localStorage.getItem('full_name')||'User';
+function logout(){localStorage.clear();location.href='login.html';}
+
+const orgData=[
+  {id:'engineering',icon:'💻',name:'Engineering',cls:'eng-pill',levels:[
+    {label:'L1',roles:['Intern','Trainee Engineer']},
+    {label:'L2',roles:['Junior Frontend Developer','Junior Backend Developer','Junior Full Stack Developer']},
+    {label:'L3',roles:['Frontend Developer','Backend Developer','Full Stack Developer']},
+    {label:'L4',roles:['Senior Frontend Developer','Senior Backend Developer','Senior Full Stack Developer']},
+    {label:'L5',roles:['Lead Frontend Engineer','Backend Lead','Full Stack Lead']},
+    {label:'L6',roles:['Frontend Architect','Solution Architect','Principal Engineer']},
+  ]},
+  {id:'qa',icon:'🧪',name:'Quality Assurance',cls:'qa-pill',levels:[
+    {label:'L1',roles:['QA Intern']},
+    {label:'L2',roles:['Junior QA Engineer']},
+    {label:'L3',roles:['QA Engineer','Automation QA Engineer']},
+    {label:'L4',roles:['Senior QA Engineer','Senior Automation QA']},
+    {label:'L5',roles:['QA Lead','Automation QA Lead']},
+    {label:'L6',roles:['QA Architect','Test Manager']},
+  ]},
+  {id:'devops',icon:'⚙️',name:'DevOps & Infrastructure',cls:'devops-pill',levels:[
+    {label:'L2',roles:['Junior DevOps Engineer']},
+    {label:'L3',roles:['DevOps Engineer','Cloud Engineer']},
+    {label:'L4',roles:['Senior DevOps Engineer','Senior Cloud Engineer','Site Reliability Engineer']},
+    {label:'L5',roles:['DevOps Lead','SRE Lead']},
+    {label:'L6',roles:['DevOps Architect','Cloud Architect','Principal SRE']},
+  ]},
+  {id:'ai',icon:'🤖',name:'AI / Data Science',cls:'ai-pill',levels:[
+    {label:'L2',roles:['Data Analyst Intern','ML Intern']},
+    {label:'L3',roles:['Data Analyst','Data Engineer','ML Engineer']},
+    {label:'L4',roles:['Senior Data Analyst','Senior Data Engineer','Senior ML Engineer','AI Engineer']},
+    {label:'L5',roles:['Lead Data Scientist','Lead ML Engineer','Senior AI Engineer']},
+    {label:'L6',roles:['AI Architect','Principal Data Scientist','Head of AI']},
+  ]},
+  {id:'product',icon:'📦',name:'Product Management',cls:'product-pill',levels:[
+    {label:'L2',roles:['Product Analyst','Business Analyst']},
+    {label:'L3',roles:['Associate Product Manager','Product Owner']},
+    {label:'L4',roles:['Product Manager','Senior Product Owner']},
+    {label:'L5',roles:['Senior Product Manager','Group Product Manager']},
+    {label:'L6',roles:['Director of Product','VP Product']},
+  ]},
+  {id:'hr',icon:'👥',name:'Human Resources',cls:'hr-pill',levels:[
+    {label:'L2',roles:['HR Intern','Talent Acquisition Intern']},
+    {label:'L3',roles:['HR Executive','Recruiter','L&D Executive']},
+    {label:'L4',roles:['HR Business Partner','Senior Recruiter','HR Generalist']},
+    {label:'L5',roles:['HR Manager','Talent Acquisition Manager','HRBP Lead']},
+    {label:'L6',roles:['HR Head','CHRO','VP People Operations']},
+  ]},
+  {id:'finance',icon:'💰',name:'Finance & Accounts',cls:'finance-pill',levels:[
+    {label:'L2',roles:['Accounts Intern','Finance Intern']},
+    {label:'L3',roles:['Accountant','Finance Executive','Payroll Executive']},
+    {label:'L4',roles:['Senior Accountant','Finance Analyst','Payroll Manager']},
+    {label:'L5',roles:['Finance Manager','FP&A Manager','Controller']},
+    {label:'L6',roles:['Finance Director','CFO','VP Finance']},
+  ]},
+  {id:'leadership',icon:'👑',name:'Leadership & Management',cls:'lead-pill',levels:[
+    {label:'L5',roles:['Team Lead','Project Manager']},
+    {label:'L6',roles:['Delivery Manager','Engineering Manager']},
+    {label:'L7',roles:['Senior Engineering Manager','Principal PM']},
+    {label:'L8',roles:['Director','Senior Director']},
+    {label:'L9',roles:['VP Engineering','VP Technology']},
+    {label:'L10',roles:['SVP Engineering','Chief Architect']},
+    {label:'L11',roles:['CTO','COO']},
+    {label:'L12',roles:['CEO','Co-Founder']},
+  ]},
+];
+
+let currentDept='all';
+let searchVal='';
+
+function render(){
+  const el=document.getElementById('orgContent');
+  const depts=currentDept==='all'?orgData:orgData.filter(d=>d.id===currentDept);
+  el.innerHTML=depts.map(dept=>{
+    let levelRows=dept.levels.map(lv=>{
+      let roles=lv.roles;
+      if(searchVal)roles=roles.filter(r=>r.toLowerCase().includes(searchVal.toLowerCase()));
+      if(!roles.length)return '';
+      return `<div class="level-row">
+        <span class="level-badge">${lv.label}</span>
+        <div class="roles-list">${roles.map(r=>`<span class="role-pill ${dept.cls}">${r}</span>`).join('')}</div>
+      </div>`;
+    }).filter(Boolean).join('');
+    if(!levelRows)return '';
+    const totalRoles=dept.levels.reduce((s,l)=>s+l.roles.length,0);
+    return `<div class="dept-section" data-dept="${dept.id}">
+      <div class="dept-header">
+        <span class="dept-icon">${dept.icon}</span>
+        <div>
+          <div class="dept-name">${dept.name}</div>
+        </div>
+        <span class="dept-count">${totalRoles} roles</span>
+      </div>
+      <div class="levels-wrap">${levelRows}</div>
+    </div>`;
+  }).join('');
+}
+
+function showDept(id,btn){
+  currentDept=id;
+  document.querySelectorAll('.dept-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');render();
+}
+function filterRoles(val){searchVal=val;render();}
+
+render();
+</script>
+</body>
+</html>

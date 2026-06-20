@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Women Safety – Workforce Intelligence</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .tab-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;background:#f1f5f9;padding:8px;border-radius:14px}
+    .tab-btn{padding:8px 18px;border:none;border-radius:10px;cursor:pointer;font-size:.85rem;font-weight:600;background:transparent;color:#64748b;transition:all .2s}
+    .tab-btn.active{background:#fff;color:#dc2626;box-shadow:0 2px 8px rgba(220,38,38,.15)}
+    .tab-panel{display:none}.tab-panel.active{display:block}
+    .card{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.07);padding:24px;margin-bottom:20px}
+    .card-title{font-size:1rem;font-weight:800;color:#1e293b;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+
+    /* SOS Panic Button */
+    .sos-hero{background:linear-gradient(135deg,#7f1d1d,#dc2626);border-radius:20px;padding:32px;text-align:center;color:#fff;margin-bottom:20px}
+    .sos-title{font-size:1.2rem;font-weight:800;margin-bottom:8px}
+    .sos-sub{font-size:.85rem;color:#fca5a5;margin-bottom:28px}
+    .sos-panic-btn{width:160px;height:160px;border-radius:50%;border:6px solid rgba(255,255,255,.3);background:radial-gradient(circle,#fff 0%,#fef2f2 60%,#fecaca 100%);color:#dc2626;font-size:2.5rem;cursor:pointer;font-weight:900;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 0 0 rgba(255,255,255,.4);transition:transform .1s;user-select:none}
+    .sos-panic-btn:hover{transform:scale(1.05)}
+    .sos-panic-btn:active{transform:scale(.96)}
+    .sos-panic-btn.triggered{animation:sosPulse 1s infinite;background:radial-gradient(circle,#fef2f2,#fee2e2)}
+    @keyframes sosPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}70%{box-shadow:0 0 0 30px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+    .sos-label{font-size:.8rem;margin-top:8px;font-weight:700;color:#fca5a5}
+    .emergency-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:24px}
+    .emerg-btn{border:none;border-radius:12px;padding:14px 8px;cursor:pointer;font-size:.78rem;font-weight:700;text-align:center;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:4px}
+    .emerg-btn:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.15)}
+    .emerg-btn .emerg-icon{font-size:1.6rem}
+    .e-police{background:#1d4ed8;color:#fff}
+    .e-ambulance{background:#dc2626;color:#fff}
+    .e-fire{background:#ea580c;color:#fff}
+    .e-security{background:#7c3aed;color:#fff}
+    .e-family{background:#059669;color:#fff}
+    .e-support{background:#0891b2;color:#fff}
+
+    /* Night shift form */
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+    .form-group label{font-size:.82rem;font-weight:600;color:#475569;display:block;margin-bottom:5px}
+    .form-group input,.form-group select,.form-group textarea{width:100%;padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:.87rem;background:#f8fafc}
+    .form-group input:focus,.form-group select:focus{outline:none;border-color:#dc2626;background:#fff}
+    .toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #f1f5f9}
+    .toggle-row:last-child{border:none}
+    .toggle-label{font-size:.87rem;font-weight:600;color:#1e293b}
+    .toggle-desc{font-size:.76rem;color:#94a3b8;margin-top:2px}
+    .switch{position:relative;display:inline-block;width:44px;height:24px;flex-shrink:0}
+    .switch input{opacity:0;width:0;height:0}
+    .slider{position:absolute;cursor:pointer;inset:0;background:#cbd5e1;border-radius:24px;transition:.3s}
+    .slider:before{position:absolute;content:"";height:18px;width:18px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s}
+    input:checked+.slider{background:#dc2626}
+    input:checked+.slider:before{transform:translateX(20px)}
+
+    /* Contacts */
+    .contact-card{border:1.5px solid #e2e8f0;border-radius:12px;padding:16px;display:flex;align-items:center;gap:14px;margin-bottom:10px;background:#f8fafc}
+    .contact-card:hover{border-color:#dc2626;background:#fff}
+    .contact-avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#dc2626,#f87171);color:#fff;font-size:1.1rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .contact-name{font-weight:700;color:#1e293b;font-size:.9rem}
+    .contact-meta{font-size:.78rem;color:#64748b;margin-top:2px}
+    .contact-primary{display:inline-block;background:#fee2e2;color:#dc2626;padding:2px 8px;border-radius:999px;font-size:.7rem;font-weight:700;margin-left:6px}
+
+    /* Complaint form */
+    .category-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+    .cat-card{border:2px solid #e2e8f0;border-radius:10px;padding:12px;text-align:center;cursor:pointer;transition:all .2s;background:#f8fafc}
+    .cat-card:hover,.cat-card.selected{border-color:#dc2626;background:#fff5f5}
+    .cat-card .cat-icon{font-size:1.5rem;margin-bottom:5px}
+    .cat-card .cat-name{font-size:.78rem;font-weight:700;color:#1e293b}
+
+    /* Status list */
+    .request-card{border:1.5px solid #e2e8f0;border-radius:12px;padding:16px;margin-bottom:10px}
+    .request-card:hover{border-color:#dc2626}
+    .req-header{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px}
+    .req-title{font-weight:700;color:#1e293b;font-size:.9rem}
+    .req-meta{font-size:.78rem;color:#64748b;margin-top:4px;line-height:1.7}
+    .status-pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.72rem;font-weight:700}
+    .st-active{background:#fee2e2;color:#dc2626}
+    .st-pending{background:#fef9c3;color:#854d0e}
+    .st-approved{background:#dcfce7;color:#15803d}
+    .st-rejected{background:#fee2e2;color:#991b1b}
+    .st-filed{background:#ede9fe;color:#6d28d9}
+    .st-resolved{background:#dcfce7;color:#15803d}
+    .st-responding{background:#fef9c3;color:#854d0e}
+
+    /* Dashboard stats */
+    .stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-bottom:20px}
+    .stat-card{border-radius:14px;padding:18px;text-align:center}
+    .stat-val{font-size:1.8rem;font-weight:900}
+    .stat-label{font-size:.78rem;font-weight:600;margin-top:4px}
+
+    .btn-primary{background:#dc2626;color:#fff;border:none;padding:10px 24px;border-radius:10px;font-size:.87rem;font-weight:700;cursor:pointer}
+    .btn-outline{border:1.5px solid #dc2626;color:#dc2626;background:#fff;padding:10px 20px;border-radius:10px;font-size:.87rem;font-weight:700;cursor:pointer}
+    .btn-sm{padding:6px 14px;font-size:.78rem;border-radius:8px}
+
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;align-items:center;justify-content:center}
+    .modal-overlay.open{display:flex}
+    .modal-box{background:#fff;border-radius:18px;padding:28px;width:min(540px,95vw);max-height:90vh;overflow-y:auto}
+    .modal-title{font-size:1.05rem;font-weight:800;margin-bottom:18px;color:#1e293b}
+    .modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+    .btn-cancel{padding:9px 20px;border:1.5px solid #e2e8f0;border-radius:8px;background:#fff;cursor:pointer;font-size:.85rem;font-weight:600}
+
+    .toast{position:fixed;bottom:24px;right:24px;background:#1e293b;color:#fff;padding:12px 22px;border-radius:12px;font-size:.87rem;font-weight:600;z-index:9999;transform:translateY(80px);opacity:0;transition:all .3s}
+    .toast.show{transform:translateY(0);opacity:1}
+    .sos-active-banner{background:#dc2626;color:#fff;padding:14px 20px;border-radius:12px;margin-bottom:16px;display:flex;align-items:center;gap:12px;animation:blinkBg 1.2s infinite}
+    @keyframes blinkBg{0%,100%{opacity:1}50%{opacity:.75}}
+    @media(max-width:600px){.emergency-grid{grid-template-columns:repeat(2,1fr)}.form-row{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-brand">⚡ Workforce Intelligence</div>
+  <div class="nav-info">
+    <a href="employee-dashboard.html" class="btn btn-sm btn-outline">← Dashboard</a>
+    <span id="userName" class="nav-user"></span>
+    <button onclick="logout()" class="btn btn-sm btn-outline">Logout</button>
+  </div>
+</nav>
+
+<div style="max-width:960px;margin:0 auto;padding:24px">
+  <div style="margin-bottom:20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+    <div>
+      <h1 style="font-size:1.5rem;font-weight:900;color:#1e293b">🛡️ Women Safety Platform</h1>
+      <p style="color:#64748b;font-size:.9rem">Emergency SOS · Night Shift Approval · POSH Complaints · Guardian Contacts</p>
+    </div>
+    <div id="activeSosBanner" style="display:none;flex:1;min-width:220px"></div>
+  </div>
+
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('sos',this)">🚨 Emergency SOS</button>
+    <button class="tab-btn" onclick="switchTab('nightshift',this)">🌙 Night Shift</button>
+    <button class="tab-btn" onclick="switchTab('contacts',this)">👥 Guardian Contacts</button>
+    <button class="tab-btn" onclick="switchTab('complaint',this)">📋 Report Incident</button>
+    <button class="tab-btn" id="dashTab" style="display:none" onclick="switchTab('dashboard',this)">📊 Dashboard</button>
+  </div>
+
+  <!-- SOS TAB -->
+  <div id="tab-sos" class="tab-panel active">
+    <div class="sos-hero">
+      <div class="sos-title">🚨 Emergency SOS</div>
+      <div class="sos-sub">Press and hold for 2 seconds to trigger emergency alert.<br>Your location will be shared with security and guardians.</div>
+      <button class="sos-panic-btn" id="sosPanicBtn" onmousedown="startSOS()" onmouseup="cancelSOS()" ontouchstart="startSOS()" ontouchend="cancelSOS()">
+        🆘
+        <span style="font-size:.8rem;font-weight:800">SOS</span>
+      </button>
+      <div class="sos-label" id="sosCountdown">Hold for 2s to activate</div>
+      <div class="emergency-grid">
+        <button class="emerg-btn e-police" onclick="callEmergency('100','Police')"><span class="emerg-icon">🚔</span>Police (100)</button>
+        <button class="emerg-btn e-ambulance" onclick="callEmergency('108','Ambulance')"><span class="emerg-icon">🚑</span>Ambulance (108)</button>
+        <button class="emerg-btn e-fire" onclick="callEmergency('101','Fire Brigade')"><span class="emerg-icon">🚒</span>Fire (101)</button>
+        <button class="emerg-btn e-security" onclick="callEmergency('security','Security')"><span class="emerg-icon">👮</span>Company Security</button>
+        <button class="emerg-btn e-family" onclick="callPrimaryGuardian()"><span class="emerg-icon">👨‍👩‍👧</span>Call Guardian</button>
+        <button class="emerg-btn e-support" onclick="callEmergency('support','Tech Support')"><span class="emerg-icon">🎧</span>HR Helpline</button>
+      </div>
+    </div>
+
+    <!-- SOS History (staff) -->
+    <div class="card" id="sosHistCard">
+      <div class="card-title">📜 My SOS History</div>
+      <div id="sosList"><div style="color:#94a3b8;font-size:.87rem">Loading…</div></div>
+    </div>
+  </div>
+
+  <!-- NIGHT SHIFT TAB -->
+  <div id="tab-nightshift" class="tab-panel">
+    <div class="card">
+      <div class="card-title">🌙 Request Night Shift Approval</div>
+      <div class="form-row">
+        <div class="form-group"><label>Shift Date *</label><input type="date" id="ns-date"></div>
+        <div class="form-group"><label>Start Time *</label><input type="time" id="ns-start" value="20:00"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>End Time *</label><input type="time" id="ns-end" value="06:00"></div>
+      </div>
+      <div class="toggle-row">
+        <div><div class="toggle-label">Cab Required</div><div class="toggle-desc">I need company cab for commute</div></div>
+        <label class="switch"><input type="checkbox" id="ns-cab" checked><span class="slider"></span></label>
+      </div>
+      <div class="toggle-row">
+        <div><div class="toggle-label">Female Driver Preferred</div><div class="toggle-desc">Request female cab driver (where available)</div></div>
+        <label class="switch"><input type="checkbox" id="ns-female_cab" checked><span class="slider"></span></label>
+      </div>
+      <div class="toggle-row">
+        <div><div class="toggle-label">Security Escort Required</div><div class="toggle-desc">Request security escort to cab/parking</div></div>
+        <label class="switch"><input type="checkbox" id="ns-escort"><span class="slider"></span></label>
+      </div>
+      <button class="btn-primary" style="margin-top:18px" onclick="submitNightShift()">📤 Submit Request</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📋 My Night Shift Requests</div>
+      <div id="nsRequestList"><div style="color:#94a3b8">Loading…</div></div>
+    </div>
+
+    <!-- Admin view -->
+    <div class="card" id="nsAdminCard" style="display:none">
+      <div class="card-title">🔧 All Pending Requests (HR/Manager)</div>
+      <div id="nsAllList"><div style="color:#94a3b8">Loading…</div></div>
+    </div>
+  </div>
+
+  <!-- GUARDIAN CONTACTS TAB -->
+  <div id="tab-contacts" class="tab-panel">
+    <div class="card">
+      <div class="card-title">👥 Guardian & Emergency Contacts</div>
+      <p style="font-size:.84rem;color:#64748b;margin-bottom:16px">Add up to 5 emergency contacts who will be notified during an SOS alert.</p>
+      <button class="btn-primary btn-sm" onclick="openContactModal()" style="margin-bottom:16px">+ Add Contact</button>
+      <div id="contactList"><div style="color:#94a3b8">Loading…</div></div>
+    </div>
+  </div>
+
+  <!-- REPORT INCIDENT TAB -->
+  <div id="tab-complaint" class="tab-panel">
+    <div class="card">
+      <div class="card-title">📋 Report an Incident (POSH)</div>
+      <div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:14px;margin-bottom:20px;font-size:.83rem;color:#92400e">
+        <strong>🔒 Confidential:</strong> All reports are handled by the Internal Complaints Committee (ICC) with strict confidentiality. Anonymous reporting is available.
+      </div>
+
+      <div style="margin-bottom:16px">
+        <div style="font-size:.82rem;font-weight:700;color:#475569;margin-bottom:10px">Select Incident Category *</div>
+        <div class="category-grid">
+          <div class="cat-card" onclick="selectCategory('verbal',this)"><div class="cat-icon">💬</div><div class="cat-name">Verbal Harassment</div></div>
+          <div class="cat-card" onclick="selectCategory('physical',this)"><div class="cat-icon">✋</div><div class="cat-name">Physical Misconduct</div></div>
+          <div class="cat-card" onclick="selectCategory('sexual',this)"><div class="cat-icon">⚠️</div><div class="cat-name">Sexual Harassment</div></div>
+          <div class="cat-card" onclick="selectCategory('cyber',this)"><div class="cat-icon">💻</div><div class="cat-name">Cyber Bullying</div></div>
+          <div class="cat-card" onclick="selectCategory('other',this)"><div class="cat-icon">📄</div><div class="cat-name">Other</div></div>
+        </div>
+        <input type="hidden" id="comp-category">
+      </div>
+
+      <div class="form-row">
+        <div class="form-group"><label>Incident Date *</label><input type="date" id="comp-date"></div>
+        <div class="form-group"><label>Location of Incident</label><input type="text" id="comp-location" placeholder="e.g. Meeting Room 3, Floor 4"></div>
+      </div>
+      <div class="form-group" style="margin-bottom:14px">
+        <label>Description * (be as specific as possible)</label>
+        <textarea id="comp-desc" rows="5" style="width:100%;padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:.87rem;resize:vertical" placeholder="Describe the incident in detail…"></textarea>
+      </div>
+      <div class="form-group" style="margin-bottom:14px">
+        <label>Witnesses (if any)</label>
+        <input type="text" id="comp-witnesses" placeholder="Names of any witnesses">
+      </div>
+      <div class="toggle-row" style="margin-bottom:20px">
+        <div><div class="toggle-label">Submit Anonymously</div><div class="toggle-desc">Your identity will not be shared with the accused</div></div>
+        <label class="switch"><input type="checkbox" id="comp-anon"><span class="slider"></span></label>
+      </div>
+      <button class="btn-primary" onclick="submitComplaint()">📤 Submit Report</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📁 My Reports</div>
+      <div id="myComplaints"><div style="color:#94a3b8">Loading…</div></div>
+    </div>
+
+    <!-- Admin all complaints -->
+    <div class="card" id="allComplaintsCard" style="display:none">
+      <div class="card-title">🔧 All Complaints (ICC / HR)</div>
+      <div id="allComplaints"><div style="color:#94a3b8">Loading…</div></div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD TAB (HR/Admin only) -->
+  <div id="tab-dashboard" class="tab-panel">
+    <div class="stat-grid" id="dashStats">
+      <div style="color:#94a3b8">Loading dashboard…</div>
+    </div>
+    <div class="card">
+      <div class="card-title">🚨 Recent SOS Events</div>
+      <div id="dashSosList"><div style="color:#94a3b8">Loading…</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Contact Modal -->
+<div class="modal-overlay" id="contactModal">
+  <div class="modal-box">
+    <div class="modal-title">Add Emergency Contact</div>
+    <input type="hidden" id="ctId">
+    <div class="form-row">
+      <div class="form-group"><label>Full Name *</label><input id="ct-name" type="text"></div>
+      <div class="form-group"><label>Relationship</label><input id="ct-relation" type="text" placeholder="e.g. Mother, Husband"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Phone *</label><input id="ct-phone" type="tel"></div>
+      <div class="form-group"><label>Email</label><input id="ct-email" type="email"></div>
+    </div>
+    <div class="toggle-row">
+      <div><div class="toggle-label">Set as Primary Contact</div></div>
+      <label class="switch"><input type="checkbox" id="ct-primary"><span class="slider"></span></label>
+    </div>
+    <div class="toggle-row">
+      <div><div class="toggle-label">Notify on SOS Alert</div></div>
+      <label class="switch"><input type="checkbox" id="ct-sos" checked><span class="slider"></span></label>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeContactModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveContact()">Save Contact</button>
+    </div>
+  </div>
+</div>
+
+<!-- Resolve SOS Modal (Admin) -->
+<div class="modal-overlay" id="resolveModal">
+  <div class="modal-box" style="max-width:420px">
+    <div class="modal-title">Resolve SOS Alert</div>
+    <input type="hidden" id="resolveSosId">
+    <div class="form-group" style="margin-bottom:14px">
+      <label>Resolution Notes</label>
+      <textarea id="resolveNotes" rows="3" style="width:100%;padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:.87rem"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="document.getElementById('resolveModal').classList.remove('open')">Cancel</button>
+      <button class="btn-primary" onclick="resolveSOS()">✅ Mark Resolved</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = 'http://localhost:5000/api';
+let token = localStorage.getItem('token');
+let role = parseInt(localStorage.getItem('role_id')||'2');
+if (!token) location.href = 'login.html';
+document.getElementById('userName').textContent = localStorage.getItem('full_name') || 'Employee';
+if ([1,3,4].includes(role)) {
+  document.getElementById('dashTab').style.display = '';
+  document.getElementById('nsAdminCard').style.display = '';
+  document.getElementById('allComplaintsCard').style.display = '';
+}
+
+function logout(){ localStorage.clear(); location.href='login.html'; }
+function authFetch(url,opts={}){ opts.headers={...(opts.headers||{}),Authorization:'Bearer '+token,'Content-Type':'application/json'}; return fetch(API+url,opts); }
+function toast(msg,ok=true){ const t=document.getElementById('toast'); t.textContent=msg; t.style.background=ok?'#16a34a':'#dc2626'; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3500); }
+
+function switchTab(id,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='contacts') loadContacts();
+  if(id==='nightshift'){ loadMyNightShifts(); if([1,3,4].includes(role)) loadAllNightShifts(); }
+  if(id==='complaint'){ loadMyComplaints(); if([1,4].includes(role)) loadAllComplaints(); }
+  if(id==='dashboard') loadDashboard();
+  if(id==='sos') loadSOSHistory();
+}
+
+// ── SOS ──
+let sosTimer = null;
+let sosActive = false;
+
+function startSOS(){
+  if(sosActive) return;
+  let count = 2;
+  document.getElementById('sosCountdown').textContent = `Hold… ${count}s`;
+  document.getElementById('sosPanicBtn').classList.add('triggered');
+  sosTimer = setInterval(()=>{
+    count--;
+    if(count <= 0){
+      clearInterval(sosTimer);
+      triggerSOS();
+    } else {
+      document.getElementById('sosCountdown').textContent = `Hold… ${count}s`;
+    }
+  }, 1000);
+}
+
+function cancelSOS(){
+  if(sosActive) return;
+  clearInterval(sosTimer);
+  document.getElementById('sosPanicBtn').classList.remove('triggered');
+  document.getElementById('sosCountdown').textContent = 'Hold for 2s to activate';
+}
+
+async function triggerSOS(){
+  sosActive = true;
+  document.getElementById('sosCountdown').textContent = '🚨 ALERT SENT!';
+  document.getElementById('sosPanicBtn').style.background = 'radial-gradient(circle,#fee2e2,#fecaca)';
+
+  let lat = null, lng = null;
+  try {
+    const pos = await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{timeout:5000}));
+    lat = pos.coords.latitude; lng = pos.coords.longitude;
+  } catch(e){}
+
+  try {
+    const r = await authFetch('/safety/sos/trigger',{method:'POST',body:JSON.stringify({
+      trigger_type:'panic_button', lat, lng,
+      address: lat ? `Lat:${lat.toFixed(5)}, Lng:${lng.toFixed(5)}` : 'Location unavailable'
+    })});
+    const d = await r.json();
+    if(r.ok){
+      toast('🚨 SOS Alert triggered! Security and guardians notified.',true);
+      document.getElementById('activeSosBanner').style.display='block';
+      document.getElementById('activeSosBanner').innerHTML=`<div class="sos-active-banner"><span style="font-size:1.3rem">🚨</span><div><div style="font-weight:800">SOS Alert Active</div><div style="font-size:.8rem;opacity:.85">ID #${d.sos_id||'–'} · Help is on the way</div></div></div>`;
+    } else {
+      toast(d.message||'SOS failed. Call 100 directly!',false);
+    }
+  } catch(e){ toast('Network error! Call emergency services directly.',false); }
+
+  setTimeout(()=>{
+    sosActive=false;
+    document.getElementById('sosPanicBtn').classList.remove('triggered');
+    document.getElementById('sosPanicBtn').style.background='';
+    document.getElementById('sosCountdown').textContent='Hold for 2s to activate';
+    loadSOSHistory();
+  }, 4000);
+}
+
+function callEmergency(num, name){
+  if(['100','108','101'].includes(num)){
+    window.location.href=`tel:${num}`;
+  } else {
+    toast(`Connecting to ${name}…`);
+  }
+}
+
+function callPrimaryGuardian(){
+  toast('Calling your primary guardian…');
+}
+
+async function loadSOSHistory(){
+  const el=document.getElementById('sosList');
+  try{
+    const url = [1,3,4].includes(role) ? '/safety/sos' : '/safety/sos';
+    const r=await authFetch(url);
+    const d=await r.json();
+    if(!r.ok||!d.length){el.innerHTML='<div style="color:#94a3b8;font-size:.85rem">No SOS history found.</div>';return;}
+    const myId=parseInt(localStorage.getItem('user_id')||'0');
+    const mine=d.filter(s=>s.user_id===myId||!myId);
+    if(!mine.length){el.innerHTML='<div style="color:#94a3b8;font-size:.85rem">No SOS history.</div>';return;}
+    el.innerHTML=mine.slice(0,10).map(s=>`
+      <div class="request-card">
+        <div class="req-header">
+          <div>
+            <div class="req-title">🚨 ${s.trigger_type?.replace(/_/g,' ').toUpperCase()||'PANIC'}</div>
+            <div class="req-meta">${new Date(s.created_at).toLocaleString()}</div>
+            ${s.address?`<div class="req-meta">📍 ${s.address}</div>`:''}
+          </div>
+          <span class="status-pill st-${s.status||'active'}">${(s.status||'active').toUpperCase()}</span>
+        </div>
+        ${[1,3,4].includes(role)&&s.status==='active'?`<div style="margin-top:10px"><button class="btn-primary btn-sm" onclick="openResolve(${s.sos_id})">✅ Resolve</button></div>`:''}
+      </div>`).join('');
+  } catch(e){ el.innerHTML='<div style="color:#94a3b8">Error loading history</div>'; }
+}
+
+function openResolve(id){ document.getElementById('resolveSosId').value=id; document.getElementById('resolveNotes').value=''; document.getElementById('resolveModal').classList.add('open'); }
+async function resolveSOS(){
+  const id=document.getElementById('resolveSosId').value;
+  const notes=document.getElementById('resolveNotes').value;
+  const r=await authFetch(`/safety/sos/${id}/resolve`,{method:'PATCH',body:JSON.stringify({resolution_notes:notes})});
+  const d=await r.json();
+  if(r.ok){ toast('✅ SOS resolved'); document.getElementById('resolveModal').classList.remove('open'); loadSOSHistory(); }
+  else toast(d.message||'Error',false);
+}
+
+// ── Night Shift ──
+async function submitNightShift(){
+  const body={
+    shift_date: document.getElementById('ns-date').value,
+    start_time: document.getElementById('ns-start').value,
+    end_time:   document.getElementById('ns-end').value,
+    cab_required:  document.getElementById('ns-cab').checked?1:0,
+    female_cab:    document.getElementById('ns-female_cab').checked?1:0,
+    escort_req:    document.getElementById('ns-escort').checked?1:0
+  };
+  if(!body.shift_date||!body.start_time||!body.end_time) return toast('Fill all required fields',false);
+  const r=await authFetch('/safety/night-shift',{method:'POST',body:JSON.stringify(body)});
+  const d=await r.json();
+  r.ok?(toast('✅ Night shift request submitted'),loadMyNightShifts()):toast(d.message||'Error',false);
+}
+
+async function loadMyNightShifts(){
+  const el=document.getElementById('nsRequestList');
+  try{
+    const r=await authFetch('/safety/night-shift/my');
+    const d=await r.json();
+    if(!r.ok||!d.length){el.innerHTML='<div style="color:#94a3b8">No requests yet.</div>';return;}
+    el.innerHTML=d.map(n=>`
+      <div class="request-card">
+        <div class="req-header">
+          <div>
+            <div class="req-title">🌙 ${new Date(n.shift_date).toLocaleDateString()} · ${n.start_time} – ${n.end_time}</div>
+            <div class="req-meta">${n.cab_required?'🚗 Cab':'No cab'} · ${n.female_cab?'👩 Female driver':''} · ${n.escort_req?'👮 Escort':''}</div>
+          </div>
+          <span class="status-pill st-${n.status}">${n.status.toUpperCase()}</span>
+        </div>
+        ${n.notes?`<div style="font-size:.78rem;color:#64748b;margin-top:6px">Note: ${n.notes}</div>`:''}
+      </div>`).join('');
+  }catch(e){el.innerHTML='<div style="color:#dc2626">Error</div>';}
+}
+
+async function loadAllNightShifts(){
+  const el=document.getElementById('nsAllList');
+  try{
+    const r=await authFetch('/safety/night-shift');
+    const d=await r.json();
+    if(!r.ok||!d.length){el.innerHTML='<div style="color:#94a3b8">No pending requests.</div>';return;}
+    el.innerHTML=d.filter(n=>n.status==='pending').map(n=>`
+      <div class="request-card">
+        <div class="req-header">
+          <div>
+            <div class="req-title">🌙 ${n.full_name} · ${new Date(n.shift_date).toLocaleDateString()}</div>
+            <div class="req-meta">${n.start_time} – ${n.end_time} · ${n.designation||'Employee'}</div>
+          </div>
+          <span class="status-pill st-pending">PENDING</span>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn-primary btn-sm" onclick="reviewNightShift(${n.approval_id},'approved')">✅ Approve</button>
+          <button style="padding:6px 14px;background:#fee2e2;color:#dc2626;border:none;border-radius:8px;font-size:.78rem;font-weight:700;cursor:pointer" onclick="reviewNightShift(${n.approval_id},'rejected')">✗ Reject</button>
+        </div>
+      </div>`).join('');
+  }catch(e){el.innerHTML='<div style="color:#dc2626">Error</div>';}
+}
+
+async function reviewNightShift(id,action){
+  const r=await authFetch(`/safety/night-shift/${id}/review`,{method:'PATCH',body:JSON.stringify({action})});
+  const d=await r.json();
+  r.ok?(toast('✅ '+d.message),loadAllNightShifts()):toast(d.message||'Error',false);
+}
+
+// ── Contacts ──
+async function loadContacts(){
+  const el=document.getElementById('contactList');
+  try{
+    const r=await authFetch('/safety/contacts');
+    const d=await r.json();
+    if(!r.ok||!d.length){el.innerHTML='<div style="color:#94a3b8">No contacts added yet. Add at least one guardian contact.</div>';return;}
+    el.innerHTML=d.map(c=>`
+      <div class="contact-card">
+        <div class="contact-avatar">${c.name.charAt(0).toUpperCase()}</div>
+        <div style="flex:1">
+          <div class="contact-name">${c.name}${c.is_primary?'<span class="contact-primary">PRIMARY</span>':''}</div>
+          <div class="contact-meta">${c.relation||'–'} · 📞 ${c.phone} ${c.email?'· ✉️ '+c.email:''}</div>
+          <div class="contact-meta">${c.notify_on_sos?'✅ SOS alerts ON':'❌ SOS alerts OFF'}</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn-outline btn-sm" onclick="editContact(${JSON.stringify(c).replace(/"/g,'&quot;')})">Edit</button>
+          <button style="padding:6px 14px;background:#fee2e2;color:#dc2626;border:none;border-radius:8px;font-size:.78rem;font-weight:700;cursor:pointer" onclick="deleteContact(${c.contact_id})">Remove</button>
+        </div>
+      </div>`).join('');
+  }catch(e){el.innerHTML='<div style="color:#dc2626">Error</div>';}
+}
+
+function openContactModal(){ document.getElementById('ctId').value=''; ['ct-name','ct-phone','ct-email','ct-relation'].forEach(id=>document.getElementById(id).value=''); document.getElementById('ct-primary').checked=false; document.getElementById('ct-sos').checked=true; document.getElementById('contactModal').classList.add('open'); }
+function closeContactModal(){ document.getElementById('contactModal').classList.remove('open'); }
+function editContact(c){ document.getElementById('ctId').value=c.contact_id; document.getElementById('ct-name').value=c.name||''; document.getElementById('ct-relation').value=c.relation||''; document.getElementById('ct-phone').value=c.phone||''; document.getElementById('ct-email').value=c.email||''; document.getElementById('ct-primary').checked=!!c.is_primary; document.getElementById('ct-sos').checked=!!c.notify_on_sos; document.getElementById('contactModal').classList.add('open'); }
+
+async function saveContact(){
+  const id=document.getElementById('ctId').value;
+  const body={ name:document.getElementById('ct-name').value, relation:document.getElementById('ct-relation').value, phone:document.getElementById('ct-phone').value, email:document.getElementById('ct-email').value||null, is_primary:document.getElementById('ct-primary').checked, notify_on_sos:document.getElementById('ct-sos').checked };
+  if(!body.name||!body.phone) return toast('Name and phone required',false);
+  const url=id?`/safety/contacts/${id}`:'/safety/contacts';
+  const method=id?'PUT':'POST';
+  const r=await authFetch(url,{method,body:JSON.stringify(body)});
+  const d=await r.json();
+  r.ok?(toast('✅ Contact saved'),closeContactModal(),loadContacts()):toast(d.message||'Error',false);
+}
+
+async function deleteContact(id){
+  if(!confirm('Remove this contact?')) return;
+  const r=await authFetch(`/safety/contacts/${id}`,{method:'DELETE'});
+  r.ok?(toast('Contact removed'),loadContacts()):toast('Error',false);
+}
+
+// ── Complaints ──
+let selectedCategory='';
+function selectCategory(cat,el){
+  selectedCategory=cat;
+  document.getElementById('comp-category').value=cat;
+  document.querySelectorAll('.cat-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+async function submitComplaint(){
+  if(!selectedCategory) return toast('Select a category',false);
+  const body={
+    incident_date: document.getElementById('comp-date').value,
+    location:      document.getElementById('comp-location').value,
+    category:      selectedCategory,
+    description:   document.getElementById('comp-desc').value,
+    witnesses:     document.getElementById('comp-witnesses').value,
+    is_anonymous:  document.getElementById('comp-anon').checked?1:0
+  };
+  if(!body.incident_date||!body.description) return toast('Fill required fields',false);
+  const r=await authFetch('/safety/complaints',{method:'POST',body:JSON.stringify(body)});
+  const d=await r.json();
+  if(r.ok){
+    toast('✅ Report submitted confidentially. ICC will contact you within 7 days.');
+    document.getElementById('comp-desc').value='';
+    document.getElementById('comp-witnesses').value='';
+    document.getElementById('comp-date').value='';
+    document.getElementById('comp-location').value='';
+    selectedCategory='';
+    document.querySelectorAll('.cat-card').forEach(c=>c.classList.remove('selected'));
+    loadMyComplaints();
+  } else toast(d.message||'Error',false);
+}
+
+async function loadMyComplaints(){
+  const el=document.getElementById('myComplaints');
+  try{
+    const r=await authFetch('/safety/complaints/my');
+    const d=await r.json();
+    if(!r.ok||!d.length){el.innerHTML='<div style="color:#94a3b8">No reports filed.</div>';return;}
+    el.innerHTML=d.map(c=>`
+      <div class="request-card">
+        <div class="req-header">
+          <div>
+            <div class="req-title">📋 ${c.category?.charAt(0).toUpperCase()+c.category?.slice(1)||'Complaint'} ${c.is_anonymous?'(Anonymous)':''}</div>
+            <div class="req-meta">${new Date(c.incident_date).toLocaleDateString()} · Filed: ${new Date(c.created_at).toLocaleDateString()}</div>
+          </div>
+          <span class="status-pill st-${c.status}">${(c.status||'filed').toUpperCase()}</span>
+        </div>
+        ${c.resolution?`<div style="font-size:.79rem;color:#15803d;margin-top:8px;font-weight:600">Resolution: ${c.resolution}</div>`:''}
+      </div>`).join('');
+  }catch(e){el.innerHTML='<div style="color:#dc2626">Error</div>';}
+}
+
+async function loadAllComplaints(){
+  const el=document.getElementById('allComplaints');
+  try{
+    const r=await authFetch('/safety/complaints');
+    const d=await r.json();
+    if(!r.ok||!d.length){el.innerHTML='<div style="color:#94a3b8">No complaints filed.</div>';return;}
+    el.innerHTML=d.map(c=>`
+      <div class="request-card">
+        <div class="req-header">
+          <div>
+            <div class="req-title">📋 ${c.category?.charAt(0).toUpperCase()+c.category?.slice(1)} ${c.is_anonymous?'(Anonymous)':'· '+c.reporter_name||''}</div>
+            <div class="req-meta">Incident: ${new Date(c.incident_date).toLocaleDateString()} · Filed: ${new Date(c.created_at).toLocaleDateString()}</div>
+          </div>
+          <span class="status-pill st-${c.status}">${c.status.toUpperCase()}</span>
+        </div>
+      </div>`).join('');
+  }catch(e){el.innerHTML='<div style="color:#dc2626">Error</div>';}
+}
+
+// ── Dashboard ──
+async function loadDashboard(){
+  const el=document.getElementById('dashStats');
+  try{
+    const r=await authFetch('/safety/dashboard');
+    const d=await r.json();
+    el.innerHTML=`
+      <div class="stat-card" style="background:#fee2e2"><div class="stat-val" style="color:#dc2626">${d.sos_active||0}</div><div class="stat-label" style="color:#dc2626">Active SOS</div></div>
+      <div class="stat-card" style="background:#fef9c3"><div class="stat-val" style="color:#854d0e">${d.sos_total||0}</div><div class="stat-label" style="color:#854d0e">Total SOS Events</div></div>
+      <div class="stat-card" style="background:#ede9fe"><div class="stat-val" style="color:#6d28d9">${d.complaints_open||0}</div><div class="stat-label" style="color:#6d28d9">Open Complaints</div></div>
+      <div class="stat-card" style="background:#fff7ed"><div class="stat-val" style="color:#ea580c">${d.night_shift_pending||0}</div><div class="stat-label" style="color:#ea580c">Night Shift Pending</div></div>`;
+    const sl=document.getElementById('dashSosList');
+    sl.innerHTML=(!d.recent_sos||!d.recent_sos.length)?'<div style="color:#94a3b8">No recent SOS events.</div>':
+      d.recent_sos.map(s=>`
+        <div class="request-card" style="margin-bottom:8px">
+          <div class="req-header">
+            <div>
+              <div class="req-title">🚨 ${s.full_name||'Employee'}</div>
+              <div class="req-meta">${new Date(s.created_at).toLocaleString()} · ${s.trigger_type||'panic'}</div>
+              ${s.address?`<div class="req-meta">📍 ${s.address}</div>`:''}
+            </div>
+            <span class="status-pill st-${s.status}">${(s.status||'active').toUpperCase()}</span>
+          </div>
+          ${s.status==='active'?`<button class="btn-primary btn-sm" style="margin-top:8px" onclick="openResolve(${s.sos_id})">✅ Resolve</button>`:''}
+        </div>`).join('');
+  }catch(e){el.innerHTML='<div style="color:#dc2626">Error loading dashboard</div>';}
+}
+
+// Init
+loadSOSHistory();
+loadContacts();
+</script>
+</body>
+</html>

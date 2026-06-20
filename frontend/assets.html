@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Asset Management – Workforce Intelligence</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+body{background:#f0f4ff}
+.page{max-width:1100px;margin:0 auto;padding:24px}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.07);padding:22px;margin-bottom:16px;color:#1e293b}
+.tab-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;background:#f1f5f9;padding:8px;border-radius:14px}
+.tab-btn{padding:8px 18px;border:none;border-radius:10px;cursor:pointer;font-size:.85rem;font-weight:600;background:transparent;color:#64748b;transition:all .2s}
+.tab-btn.active{background:#fff;color:#ea580c;box-shadow:0 2px 8px rgba(234,88,12,.15)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.stat-box{background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);padding:16px;text-align:center}
+.stat-num{font-size:1.7rem;font-weight:900}.stat-lbl{font-size:.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.04em;margin-top:3px}
+.asset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.asset-card{border:1.5px solid #e2e8f0;border-radius:12px;padding:16px;background:#fff;transition:all .2s}
+.asset-card:hover{border-color:#ea580c;box-shadow:0 4px 14px rgba(234,88,12,.1)}
+.asset-card.assigned{border-color:#86efac;background:#f0fdf4}
+.asset-card.available{border-color:#bfdbfe;background:#eff6ff}
+.asset-card.maintenance{border-color:#fed7aa;background:#fff7ed}
+.asset-icon{font-size:2.2rem;margin-bottom:10px}
+.asset-code{font-size:.68rem;font-weight:800;color:#94a3b8;letter-spacing:.08em;margin-bottom:4px}
+.asset-name{font-size:.92rem;font-weight:800;color:#1e293b;margin-bottom:2px}
+.asset-brand{font-size:.76rem;color:#64748b;margin-bottom:10px}
+.asset-assigned{font-size:.76rem;font-weight:700;color:#15803d;background:#dcfce7;padding:3px 10px;border-radius:999px;display:inline-block;margin-bottom:10px}
+.status-pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.7rem;font-weight:700}
+.st-available{background:#dbeafe;color:#1d4ed8}.st-assigned{background:#dcfce7;color:#15803d}
+.st-maintenance{background:#fef9c3;color:#854d0e}.st-retired{background:#f1f5f9;color:#475569}
+.st-lost{background:#fee2e2;color:#991b1b}
+.cond-badge{font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:999px}
+.c-new{background:#dbeafe;color:#1d4ed8}.c-good{background:#dcfce7;color:#15803d}
+.c-fair{background:#fef9c3;color:#854d0e}.c-poor{background:#fee2e2;color:#dc2626}
+.my-asset-card{border:1.5px solid #86efac;border-radius:12px;padding:18px;margin-bottom:12px;background:#f0fdf4;display:flex;align-items:center;gap:16px}
+.ma-icon{font-size:2.5rem;flex-shrink:0}
+.ma-name{font-weight:800;font-size:.95rem;color:#1e293b}
+.ma-meta{font-size:.76rem;color:#64748b;line-height:1.8;margin-top:4px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.form-group label{font-size:.82rem;font-weight:600;color:#475569;display:block;margin-bottom:5px}
+.sim-input,.sim-select{width:100%;padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:.87rem;background:#f8fafc;font-family:inherit;color:#1e293b}
+.sim-input:focus,.sim-select:focus{outline:none;border-color:#ea580c;background:#fff}
+.btn-primary{background:#ea580c;color:#fff;border:none;padding:10px 24px;border-radius:10px;font-size:.87rem;font-weight:700;cursor:pointer}
+.btn-outline{border:1.5px solid #ea580c;color:#ea580c;background:#fff;padding:8px 16px;border-radius:9px;font-size:.82rem;font-weight:700;cursor:pointer}
+.btn-sm{padding:6px 14px;font-size:.78rem;border-radius:8px}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.filter-btn{padding:7px 14px;border:1.5px solid #e2e8f0;border-radius:9px;background:#fff;font-size:.78rem;font-weight:700;cursor:pointer;color:#64748b;transition:all .2s}
+.filter-btn.active{background:#ea580c;border-color:#ea580c;color:#fff}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal-box{background:#fff;border-radius:18px;padding:28px;width:min(520px,95vw);max-height:90vh;overflow-y:auto}
+.modal-title{font-size:1.05rem;font-weight:800;margin-bottom:18px;color:#1e293b}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+.btn-cancel{padding:9px 20px;border:1.5px solid #e2e8f0;border-radius:8px;background:#fff;cursor:pointer;font-size:.85rem;font-weight:600;color:#475569}
+.toast{position:fixed;bottom:24px;right:24px;background:#1e293b;color:#fff;padding:12px 22px;border-radius:12px;font-size:.87rem;font-weight:600;z-index:9999;transform:translateY(80px);opacity:0;transition:all .3s}
+.toast.show{transform:translateY(0);opacity:1}
+@media(max-width:600px){.asset-grid{grid-template-columns:1fr}.form-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-brand">⚡ Workforce Intelligence</div>
+  <div class="nav-info">
+    <a href="admin-dashboard.html" class="btn btn-sm btn-outline">← Dashboard</a>
+    <span id="userName" class="nav-user"></span>
+    <button onclick="logout()" class="btn btn-sm btn-outline">Logout</button>
+  </div>
+</nav>
+<div class="page">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+    <div><h1 style="font-size:1.5rem;font-weight:900;color:#1e293b">💻 Asset Management</h1><p style="color:#64748b;font-size:.9rem">Laptops · Phones · Monitors · Headsets · All company equipment</p></div>
+    <div style="display:flex;gap:8px"><button class="btn-primary btn-sm" id="addAssetBtn" style="display:none" onclick="openAddModal()">+ Add Asset</button></div>
+  </div>
+  <div class="stat-row" id="statsRow">
+    <div class="stat-box"><div class="stat-num" id="s-total" style="color:#ea580c">–</div><div class="stat-lbl">Total Assets</div></div>
+    <div class="stat-box"><div class="stat-num" id="s-available" style="color:#2563eb">–</div><div class="stat-lbl">Available</div></div>
+    <div class="stat-box"><div class="stat-num" id="s-assigned" style="color:#16a34a">–</div><div class="stat-lbl">Assigned</div></div>
+    <div class="stat-box"><div class="stat-num" id="s-maintenance" style="color:#d97706">–</div><div class="stat-lbl">Maintenance</div></div>
+    <div class="stat-box"><div class="stat-num" id="s-value" style="color:#7c3aed;font-size:1.1rem">–</div><div class="stat-lbl">Total Value</div></div>
+  </div>
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('my',this)">🎒 My Assets</button>
+    <button class="tab-btn" id="allTab" style="display:none" onclick="switchTab('all',this)">📦 All Assets</button>
+    <button class="tab-btn" id="addTab" style="display:none" onclick="switchTab('add',this)">➕ Add Asset</button>
+  </div>
+  <div id="tab-my" class="tab-panel active"><div id="myAssetsList"><div style="color:#94a3b8;text-align:center;padding:40px">Loading…</div></div></div>
+  <div id="tab-all" class="tab-panel">
+    <div class="filter-row">
+      <button class="filter-btn active" onclick="filterAssets('',this)">All</button>
+      <button class="filter-btn" onclick="filterAssets('available',this)">Available</button>
+      <button class="filter-btn" onclick="filterAssets('assigned',this)">Assigned</button>
+      <button class="filter-btn" onclick="filterAssets('maintenance',this)">Maintenance</button>
+    </div>
+    <div class="filter-row">
+      <button class="filter-btn active" onclick="filterCat('',this)" id="catAll">All Types</button>
+      <button class="filter-btn" onclick="filterCat('laptop',this)">💻 Laptop</button>
+      <button class="filter-btn" onclick="filterCat('phone',this)">📱 Phone</button>
+      <button class="filter-btn" onclick="filterCat('monitor',this)">🖥️ Monitor</button>
+      <button class="filter-btn" onclick="filterCat('headset',this)">🎧 Headset</button>
+    </div>
+    <div class="asset-grid" id="allAssetsList"><div style="color:#94a3b8">Loading…</div></div>
+  </div>
+  <div id="tab-add" class="tab-panel">
+    <div class="card">
+      <h3 style="font-size:.95rem;font-weight:800;margin-bottom:16px">➕ Add New Asset</h3>
+      <div class="form-row">
+        <div class="form-group"><label>Asset Code *</label><input class="sim-input" id="a-code" placeholder="e.g. LPTP-015"></div>
+        <div class="form-group"><label>Category *</label>
+          <select class="sim-select" id="a-cat">
+            <option value="laptop">💻 Laptop</option><option value="desktop">🖥️ Desktop</option>
+            <option value="monitor">📺 Monitor</option><option value="phone">📱 Phone</option>
+            <option value="tablet">📱 Tablet</option><option value="keyboard">⌨️ Keyboard</option>
+            <option value="mouse">🖱️ Mouse</option><option value="headset">🎧 Headset</option><option value="other">📦 Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Asset Name *</label><input class="sim-input" id="a-name" placeholder="e.g. MacBook Pro 14 M3"></div>
+        <div class="form-group"><label>Brand</label><input class="sim-input" id="a-brand" placeholder="Apple / Dell / HP"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Model</label><input class="sim-input" id="a-model" placeholder="Model number"></div>
+        <div class="form-group"><label>Serial Number</label><input class="sim-input" id="a-serial" placeholder="Manufacturer serial"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Purchase Date</label><input class="sim-input" id="a-pdate" type="date"></div>
+        <div class="form-group"><label>Purchase Cost (₹)</label><input class="sim-input" id="a-cost" type="number" placeholder="0"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Warranty End Date</label><input class="sim-input" id="a-warranty" type="date"></div>
+        <div class="form-group"><label>Location</label><input class="sim-input" id="a-location" placeholder="Bengaluru / Hyderabad…"></div>
+      </div>
+      <button class="btn-primary" onclick="addAsset()">💾 Save Asset</button>
+    </div>
+  </div>
+</div>
+
+<!-- Assign Modal -->
+<div class="modal-overlay" id="assignModal">
+  <div class="modal-box">
+    <div class="modal-title" id="assignTitle">Assign Asset</div>
+    <input type="hidden" id="assign-assetId">
+    <div class="form-group" style="margin-bottom:14px"><label>Employee User ID *</label><input class="sim-input" id="assign-uid" type="number" placeholder="Employee's user_id"></div>
+    <div class="form-group" style="margin-bottom:14px"><label>Condition at Handover</label>
+      <select class="sim-select" id="assign-cond"><option value="new">New</option><option value="good" selected>Good</option><option value="fair">Fair</option></select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeAssignModal()">Cancel</button>
+      <button class="btn-primary" onclick="assignAsset()">✅ Assign</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const API='http://localhost:5000/api';
+let token=localStorage.getItem('token'),role=parseInt(localStorage.getItem('role_id')||'2');
+if(!token)location.href='login.html';
+document.getElementById('userName').textContent=localStorage.getItem('full_name')||'User';
+if([1,4].includes(role)){document.getElementById('allTab').style.display='';document.getElementById('addTab').style.display='';document.getElementById('addAssetBtn').style.display='';}
+function logout(){localStorage.clear();location.href='login.html';}
+function authFetch(url,opts={}){opts.headers={...(opts.headers||{}),Authorization:'Bearer '+token,'Content-Type':'application/json'};return fetch(API+url,opts);}
+function toast(msg,ok=true){const t=document.getElementById('toast');t.textContent=msg;t.style.background=ok?'#16a34a':'#dc2626';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+function switchTab(id,btn){document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));document.getElementById('tab-'+id).classList.add('active');btn.classList.add('active');if(id==='my')loadMyAssets();if(id==='all')loadAllAssets();}
+const catIcon={laptop:'💻',desktop:'🖥️',monitor:'📺',phone:'📱',tablet:'📱',keyboard:'⌨️',mouse:'🖱️',headset:'🎧',other:'📦'};
+async function loadStats(){try{const r=await authFetch('/assets/stats');const d=await r.json();document.getElementById('s-total').textContent=d.total||0;document.getElementById('s-available').textContent=d.available||0;document.getElementById('s-assigned').textContent=d.assigned||0;document.getElementById('s-maintenance').textContent=d.maintenance||0;document.getElementById('s-value').textContent=d.total_value?'₹'+Number(d.total_value/100000).toFixed(1)+'L':'₹0';}catch(e){}}
+async function loadMyAssets(){const el=document.getElementById('myAssetsList');try{const r=await authFetch('/assets/my');const d=await r.json();if(!d.length){el.innerHTML='<div style="color:#94a3b8;text-align:center;padding:40px">No assets assigned to you. Contact IT for equipment requests.</div>';return;}el.innerHTML=d.map(a=>`<div class="my-asset-card"><div class="ma-icon">${catIcon[a.category]||'📦'}</div><div><div class="ma-name">${a.asset_name}</div><div class="ma-meta">Code: ${a.asset_code}<br>Brand: ${a.brand||'–'} · Model: ${a.model||'–'}<br>Serial: ${a.serial_number||'–'}<br>Assigned: ${new Date(a.assigned_at).toLocaleDateString()} · Condition: ${a.condition_out}</div></div></div>`).join('');}catch(e){el.innerHTML='<div style="color:#dc2626">Error loading assets</div>';}}
+let allAssets=[],statusFilter='',catFilter='';
+async function loadAllAssets(){try{const r=await authFetch('/assets/');allAssets=await r.json();renderAssets();}catch(e){document.getElementById('allAssetsList').innerHTML='<div style="color:#dc2626">Error</div>';}}
+function filterAssets(st,btn){statusFilter=st;document.querySelectorAll('.filter-row:first-child .filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderAssets();}
+function filterCat(cat,btn){catFilter=cat;document.querySelectorAll('.filter-row:last-child .filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderAssets();}
+function renderAssets(){const el=document.getElementById('allAssetsList');let assets=allAssets;if(statusFilter)assets=assets.filter(a=>a.status===statusFilter);if(catFilter)assets=assets.filter(a=>a.category===catFilter);if(!assets.length){el.innerHTML='<div style="color:#94a3b8;text-align:center;padding:32px">No assets found.</div>';return;}el.innerHTML=assets.map(a=>`<div class="asset-card ${a.status}"><div class="asset-icon">${catIcon[a.category]||'📦'}</div><div class="asset-code">${a.asset_code}</div><div class="asset-name">${a.asset_name}</div><div class="asset-brand">${a.brand||''} ${a.model||''}</div>${a.assigned_user?`<div class="asset-assigned">👤 ${a.assigned_user}</div>`:''}<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span class="status-pill st-${a.status}">${a.status.toUpperCase()}</span><span class="cond-badge c-${a.condition}">${a.condition}</span></div>${a.purchase_cost?`<div style="font-size:.72rem;color:#94a3b8;margin-top:6px">₹${Number(a.purchase_cost).toLocaleString()}</div>`:''}<div style="display:flex;gap:6px;margin-top:10px">${a.status==='available'?`<button class="btn-outline btn-sm" style="font-size:.72rem;padding:4px 10px" onclick="openAssignModal(${a.asset_id},'${a.asset_name.replace(/'/g,"\\'")}')">Assign</button>`:''}${a.status==='assigned'?`<button style="padding:4px 10px;background:#fee2e2;color:#dc2626;border:none;border-radius:7px;font-size:.72rem;font-weight:700;cursor:pointer" onclick="returnAsset(${a.asset_id})">Return</button>`:''}` }</div>`).join('');}
+async function addAsset(){const body={asset_code:document.getElementById('a-code').value,asset_name:document.getElementById('a-name').value,category:document.getElementById('a-cat').value,brand:document.getElementById('a-brand').value,model:document.getElementById('a-model').value,serial_number:document.getElementById('a-serial').value,purchase_date:document.getElementById('a-pdate').value||null,purchase_cost:parseFloat(document.getElementById('a-cost').value)||null,warranty_end:document.getElementById('a-warranty').value||null,location:document.getElementById('a-location').value};if(!body.asset_code||!body.asset_name)return toast('Asset code and name required',false);const r=await authFetch('/assets/',{method:'POST',body:JSON.stringify(body)});const d=await r.json();r.ok?(toast('✅ Asset added'),loadStats(),loadAllAssets()):toast(d.message||'Error',false);}
+function openAssignModal(id,name){document.getElementById('assign-assetId').value=id;document.getElementById('assignTitle').textContent='Assign: '+name;document.getElementById('assign-uid').value='';document.getElementById('assignModal').classList.add('open');}
+function closeAssignModal(){document.getElementById('assignModal').classList.remove('open');}
+async function assignAsset(){const id=document.getElementById('assign-assetId').value;const uid=document.getElementById('assign-uid').value;const cond=document.getElementById('assign-cond').value;if(!uid)return toast('Employee ID required',false);const r=await authFetch(`/assets/${id}/assign`,{method:'POST',body:JSON.stringify({user_id:parseInt(uid),condition_out:cond})});const d=await r.json();r.ok?(toast('✅ Asset assigned'),closeAssignModal(),loadAllAssets(),loadStats()):toast(d.message||'Error',false);}
+async function returnAsset(id){if(!confirm('Confirm asset return?'))return;const r=await authFetch(`/assets/${id}/return`,{method:'PATCH',body:JSON.stringify({condition_in:'good'})});r.ok?(toast('Asset returned'),loadAllAssets(),loadStats()):toast('Error',false);}
+function openAddModal(){switchTab('add',document.querySelectorAll('.tab-btn')[2]);}
+loadMyAssets();loadStats();
+</script>
+</body>
+</html>

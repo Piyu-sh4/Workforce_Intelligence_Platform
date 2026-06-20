@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Help Desk – Workforce Intelligence</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+body{background:#f0f4ff}
+.page{max-width:1000px;margin:0 auto;padding:24px}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.07);padding:22px;margin-bottom:16px;color:#1e293b}
+.tab-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;background:#f1f5f9;padding:8px;border-radius:14px}
+.tab-btn{padding:8px 18px;border:none;border-radius:10px;cursor:pointer;font-size:.85rem;font-weight:600;background:transparent;color:#64748b;transition:all .2s}
+.tab-btn.active{background:#fff;color:#0891b2;box-shadow:0 2px 8px rgba(8,145,178,.15)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+.ticket-card{border:1.5px solid #e2e8f0;border-radius:12px;padding:18px;margin-bottom:12px;background:#fff;cursor:pointer;transition:all .2s}
+.ticket-card:hover{border-color:#0891b2;box-shadow:0 4px 14px rgba(8,145,178,.1)}
+.tc-header{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:8px}
+.tc-title{font-weight:800;font-size:.92rem;color:#1e293b}
+.tc-meta{font-size:.75rem;color:#64748b;margin-top:3px}
+.priority-badge{padding:3px 10px;border-radius:999px;font-size:.7rem;font-weight:800}
+.p-critical{background:#fee2e2;color:#dc2626}.p-high{background:#fff7ed;color:#ea580c}
+.p-medium{background:#fef9c3;color:#854d0e}.p-low{background:#f0fdf4;color:#15803d}
+.status-pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.72rem;font-weight:700}
+.st-open{background:#ede9fe;color:#6d28d9}.st-in_progress{background:#dbeafe;color:#1d4ed8}
+.st-pending_user{background:#fef9c3;color:#854d0e}.st-resolved{background:#dcfce7;color:#15803d}
+.st-closed{background:#f1f5f9;color:#475569}
+.cat-badge{font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:999px;background:#f1f5f9;color:#475569}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.form-group label{font-size:.82rem;font-weight:600;color:#475569;display:block;margin-bottom:5px}
+.sim-input,.sim-select,.sim-textarea{width:100%;padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:.87rem;background:#f8fafc;font-family:inherit;color:#1e293b}
+.sim-input:focus,.sim-select:focus{outline:none;border-color:#0891b2;background:#fff}
+.sim-textarea{resize:vertical;height:120px}
+.btn-primary{background:#0891b2;color:#fff;border:none;padding:10px 24px;border-radius:10px;font-size:.87rem;font-weight:700;cursor:pointer}
+.btn-sm{padding:6px 14px;font-size:.78rem;border-radius:8px}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-bottom:20px}
+.stat-box{background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);padding:14px;text-align:center}
+.stat-num{font-size:1.6rem;font-weight:900}.stat-lbl{font-size:.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.04em;margin-top:3px}
+.comment-item{padding:12px 14px;border-radius:10px;margin-bottom:8px;font-size:.83rem;line-height:1.6}
+.comment-me{background:#eff6ff;border:1px solid #bfdbfe;margin-left:20px}
+.comment-other{background:#f8fafc;border:1px solid #e2e8f0}
+.comment-internal{background:#fef9c3;border:1px solid #fde047}
+.comment-author{font-weight:700;color:#1e293b;margin-bottom:4px;font-size:.78rem}
+.comment-time{font-size:.7rem;color:#94a3b8;margin-top:4px}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal-box{background:#fff;border-radius:18px;padding:28px;width:min(680px,95vw);max-height:90vh;overflow-y:auto}
+.modal-title{font-size:1.05rem;font-weight:800;margin-bottom:14px;color:#1e293b}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+.btn-cancel{padding:9px 20px;border:1.5px solid #e2e8f0;border-radius:8px;background:#fff;cursor:pointer;font-size:.85rem;font-weight:600;color:#475569}
+.toast{position:fixed;bottom:24px;right:24px;background:#1e293b;color:#fff;padding:12px 22px;border-radius:12px;font-size:.87rem;font-weight:600;z-index:9999;transform:translateY(80px);opacity:0;transition:all .3s}
+.toast.show{transform:translateY(0);opacity:1}
+@media(max-width:600px){.form-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-brand">⚡ Workforce Intelligence</div>
+  <div class="nav-info">
+    <a href="employee-dashboard.html" class="btn btn-sm btn-outline">← Dashboard</a>
+    <span id="userName" class="nav-user"></span>
+    <button onclick="logout()" class="btn btn-sm btn-outline">Logout</button>
+  </div>
+</nav>
+<div class="page">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+    <div><h1 style="font-size:1.5rem;font-weight:900;color:#1e293b">🎧 Help Desk</h1><p style="color:#64748b;font-size:.9rem">IT support · HR queries · Facilities · Access requests</p></div>
+    <button class="btn-primary" onclick="switchTab('new',document.querySelectorAll('.tab-btn')[1])">+ New Ticket</button>
+  </div>
+  <div class="stat-row" id="statsRow">
+    <div class="stat-box"><div class="stat-num" id="s-total" style="color:#0891b2">–</div><div class="stat-lbl">Total Tickets</div></div>
+    <div class="stat-box"><div class="stat-num" id="s-open" style="color:#6d28d9">–</div><div class="stat-lbl">Open</div></div>
+    <div class="stat-box"><div class="stat-num" id="s-inprog" style="color:#1d4ed8">–</div><div class="stat-lbl">In Progress</div></div>
+    <div class="stat-box"><div class="stat-num" id="s-resolved" style="color:#15803d">–</div><div class="stat-lbl">Resolved</div></div>
+    <div class="stat-box"><div class="stat-num" id="s-csat" style="color:#d97706">–</div><div class="stat-lbl">Avg CSAT</div></div>
+  </div>
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('my',this)">📋 My Tickets</button>
+    <button class="tab-btn" onclick="switchTab('new',this)">➕ New Ticket</button>
+    <button class="tab-btn" id="allTab" style="display:none" onclick="switchTab('all',this)">🔧 All Tickets</button>
+  </div>
+
+  <!-- MY TICKETS -->
+  <div id="tab-my" class="tab-panel active">
+    <div id="myTicketsList"><div style="color:#94a3b8;text-align:center;padding:40px">Loading…</div></div>
+  </div>
+
+  <!-- NEW TICKET -->
+  <div id="tab-new" class="tab-panel">
+    <div class="card">
+      <h3 style="font-size:.95rem;font-weight:800;margin-bottom:16px">➕ Raise a Support Ticket</h3>
+      <div class="form-row">
+        <div class="form-group"><label>Category *</label>
+          <select class="sim-select" id="t-cat">
+            <option value="it_hardware">💻 IT Hardware</option><option value="it_software">🖥️ IT Software / Tools</option>
+            <option value="access">🔑 Access / Permissions</option><option value="hr_query">👥 HR Query</option>
+            <option value="payroll">💰 Payroll Issue</option><option value="facilities">🏢 Facilities</option>
+            <option value="other">📋 Other</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Priority</label>
+          <select class="sim-select" id="t-priority">
+            <option value="low">🟢 Low — Not urgent</option><option value="medium" selected>🟡 Medium — Within 24 hrs</option>
+            <option value="high">🟠 High — Need today</option><option value="critical">🔴 Critical — Blocking work</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:14px"><label>Subject *</label><input class="sim-input" id="t-subject" placeholder="Brief description of the issue"></div>
+      <div class="form-group" style="margin-bottom:20px"><label>Detailed Description *</label><textarea class="sim-textarea" id="t-desc" placeholder="Describe your issue in detail. Include error messages, steps to reproduce, and what you've already tried…" style="height:140px"></textarea></div>
+      <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:12px;font-size:.78rem;color:#1d4ed8;margin-bottom:16px">
+        📋 <strong>SLA:</strong> Critical → 4 hrs &nbsp;|&nbsp; High → 24 hrs &nbsp;|&nbsp; Medium → 48 hrs &nbsp;|&nbsp; Low → 72 hrs
+      </div>
+      <button class="btn-primary" onclick="createTicket()">📤 Submit Ticket</button>
+    </div>
+  </div>
+
+  <!-- ALL TICKETS (Admin/IT) -->
+  <div id="tab-all" class="tab-panel">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+      <select id="statusFilter" class="sim-select" style="max-width:160px" onchange="loadAllTickets()">
+        <option value="">All Status</option><option value="open">Open</option>
+        <option value="in_progress">In Progress</option><option value="resolved">Resolved</option>
+      </select>
+      <select id="catFilter" class="sim-select" style="max-width:180px" onchange="loadAllTickets()">
+        <option value="">All Categories</option><option value="it_hardware">IT Hardware</option>
+        <option value="it_software">IT Software</option><option value="access">Access</option>
+        <option value="hr_query">HR Query</option><option value="payroll">Payroll</option>
+      </select>
+    </div>
+    <div id="allTicketsList"><div style="color:#94a3b8">Loading…</div></div>
+  </div>
+</div>
+
+<!-- Ticket Detail Modal -->
+<div class="modal-overlay" id="ticketModal">
+  <div class="modal-box">
+    <div id="ticketDetail"></div>
+    <div style="margin-top:16px;border-top:1px solid #f1f5f9;padding-top:16px">
+      <div style="font-size:.82rem;font-weight:700;color:#475569;margin-bottom:8px">Add Comment</div>
+      <textarea class="sim-textarea" id="commentText" rows="2" style="height:70px;margin-bottom:8px" placeholder="Type your update or question…"></textarea>
+      <div style="display:flex;gap:8px;justify-content:space-between;align-items:center">
+        <div id="adminTicketActions"></div>
+        <button class="btn-primary btn-sm" onclick="addComment()">💬 Send</button>
+      </div>
+    </div>
+    <div id="commentsList" style="margin-top:14px"></div>
+    <div class="modal-footer"><button class="btn-cancel" onclick="document.getElementById('ticketModal').classList.remove('open')">Close</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+const API='http://localhost:5000/api';
+let token=localStorage.getItem('token'),role=parseInt(localStorage.getItem('role_id')||'2');
+if(!token)location.href='login.html';
+document.getElementById('userName').textContent=localStorage.getItem('full_name')||'User';
+if([1,3,4].includes(role))document.getElementById('allTab').style.display='';
+function logout(){localStorage.clear();location.href='login.html';}
+function authFetch(url,opts={}){opts.headers={...(opts.headers||{}),Authorization:'Bearer '+token,'Content-Type':'application/json'};return fetch(API+url,opts);}
+function toast(msg,ok=true){const t=document.getElementById('toast');t.textContent=msg;t.style.background=ok?'#16a34a':'#dc2626';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+function switchTab(id,btn){document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));document.getElementById('tab-'+id).classList.add('active');btn.classList.add('active');if(id==='my')loadMyTickets();if(id==='all')loadAllTickets();}
+const catLabel={it_hardware:'💻 IT Hardware',it_software:'🖥️ IT Software',access:'🔑 Access',hr_query:'👥 HR Query',payroll:'💰 Payroll',facilities:'🏢 Facilities',other:'📋 Other'};
+const priorityLabel={critical:'🔴 Critical',high:'🟠 High',medium:'🟡 Medium',low:'🟢 Low'};
+let currentTicketId=null;
+function renderTicket(t,isAdmin=false){
+  return `<div class="ticket-card" onclick="openTicket(${t.ticket_id})">
+    <div class="tc-header">
+      <div>
+        <div class="tc-title">${t.subject}</div>
+        <div class="tc-meta">#${t.ticket_id} · <span class="cat-badge">${catLabel[t.category]||t.category}</span> · ${new Date(t.created_at).toLocaleDateString()} ${isAdmin?'· '+t.full_name:''}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px">
+        <span class="priority-badge p-${t.priority}">${priorityLabel[t.priority]||t.priority}</span>
+        <span class="status-pill st-${t.status}">${t.status.replace('_',' ').toUpperCase()}</span>
+        ${t.assigned_to?`<span style="font-size:.7rem;color:#64748b">Assigned: ${t.assignee_name||'–'}</span>`:''}
+      </div>
+    </div>
+    <div style="font-size:.79rem;color:#64748b;line-height:1.5">${t.description?.slice(0,120)}${t.description?.length>120?'…':''}</div>
+  </div>`;
+}
+async function loadMyTickets(){const el=document.getElementById('myTicketsList');try{const r=await authFetch('/helpdesk/my');const d=await r.json();el.innerHTML=d.length?d.map(t=>renderTicket(t)).join(''):'<div style="color:#94a3b8;text-align:center;padding:40px">No tickets yet. Click "+ New Ticket" to get help.</div>';}catch(e){el.innerHTML='<div style="color:#dc2626">Error loading</div>';}}
+async function loadAllTickets(){const el=document.getElementById('allTicketsList');const s=document.getElementById('statusFilter').value;const c=document.getElementById('catFilter').value;try{const r=await authFetch(`/helpdesk/?${s?'status='+s:''}${c?'&category='+c:''}`);const d=await r.json();el.innerHTML=d.length?d.map(t=>renderTicket(t,true)).join(''):'<div style="color:#94a3b8">No tickets found.</div>';}catch(e){el.innerHTML='<div style="color:#dc2626">Error loading</div>';}}
+async function loadStats(){try{const r=await authFetch('/helpdesk/stats');const d=await r.json();document.getElementById('s-total').textContent=d.total||0;document.getElementById('s-open').textContent=d.open_count||0;document.getElementById('s-inprog').textContent=d.in_progress||0;document.getElementById('s-resolved').textContent=d.resolved||0;document.getElementById('s-csat').textContent=d.avg_satisfaction?Number(d.avg_satisfaction).toFixed(1)+'/5':'–';}catch(e){}}
+async function createTicket(){const body={category:document.getElementById('t-cat').value,priority:document.getElementById('t-priority').value,subject:document.getElementById('t-subject').value,description:document.getElementById('t-desc').value};if(!body.subject||!body.description)return toast('Subject and description required',false);const r=await authFetch('/helpdesk/',{method:'POST',body:JSON.stringify(body)});const d=await r.json();r.ok?(toast('✅ Ticket #'+d.ticket_id+' raised'),document.getElementById('t-subject').value='',document.getElementById('t-desc').value='',loadMyTickets()):toast(d.message||'Error',false);}
+async function openTicket(id){
+  currentTicketId=id;
+  const el=document.getElementById('ticketDetail');
+  el.innerHTML='<div style="color:#94a3b8">Loading…</div>';
+  document.getElementById('ticketModal').classList.add('open');
+  try{
+    const [r1,r2]=await Promise.all([authFetch('/helpdesk/my'),authFetch(`/helpdesk/${id}/comments`)]);
+    const tickets=await r1.json();const ticket=tickets.find(t=>t.ticket_id===id)||{ticket_id:id,subject:'Ticket #'+id,description:'',category:'other',priority:'medium',status:'open'};
+    const comments=await r2.json();
+    el.innerHTML=`<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px"><div><div style="font-size:1rem;font-weight:800;color:#1e293b">#${ticket.ticket_id} — ${ticket.subject}</div><div style="font-size:.76rem;color:#64748b;margin-top:3px">${catLabel[ticket.category]||ticket.category} · Created ${new Date(ticket.created_at).toLocaleString()}</div></div><div style="display:flex;gap:6px"><span class="priority-badge p-${ticket.priority}">${priorityLabel[ticket.priority]}</span><span class="status-pill st-${ticket.status}">${ticket.status.replace('_',' ').toUpperCase()}</span></div></div><div style="background:#f8fafc;border-radius:10px;padding:12px;font-size:.83rem;color:#334155;line-height:1.6">${ticket.description}</div>`;
+    const adminActions=document.getElementById('adminTicketActions');
+    if([1].includes(role)){
+      adminActions.innerHTML=`<div style="display:flex;gap:6px;flex-wrap:wrap">
+        <select id="ticketStatus" class="sim-select" style="max-width:160px;padding:6px 10px;font-size:.78rem"><option value="open">Open</option><option value="in_progress" ${ticket.status==='in_progress'?'selected':''}>In Progress</option><option value="resolved">Resolved</option><option value="closed">Closed</option></select>
+        <button class="btn-primary btn-sm" onclick="updateTicket(${id})">Update</button></div>`;
+    }
+    document.getElementById('commentsList').innerHTML=comments.map(c=>`<div class="comment-item ${c.is_internal?'comment-internal':'comment-other'}"><div class="comment-author">${c.full_name} ${c.is_internal?'<span style="font-size:.65rem;background:#fef9c3;color:#854d0e;padding:1px 6px;border-radius:4px">internal</span>':''}</div><div>${c.message}</div><div class="comment-time">${new Date(c.created_at).toLocaleString()}</div></div>`).join('');
+  }catch(e){el.innerHTML='<div style="color:#dc2626">Error loading ticket</div>';}
+}
+async function addComment(){const msg=document.getElementById('commentText').value.trim();if(!msg)return;const r=await authFetch(`/helpdesk/${currentTicketId}/comments`,{method:'POST',body:JSON.stringify({message:msg})});if(r.ok){toast('💬 Comment added');document.getElementById('commentText').value='';openTicket(currentTicketId);}else toast('Error',false);}
+async function updateTicket(id){const status=document.getElementById('ticketStatus')?.value;if(!status)return;const r=await authFetch(`/helpdesk/${id}`,{method:'PATCH',body:JSON.stringify({status})});r.ok?(toast('✅ Ticket updated'),loadAllTickets()):toast('Error',false);}
+loadMyTickets();loadStats();
+</script>
+</body>
+</html>

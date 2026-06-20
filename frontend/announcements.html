@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Announcements – Workforce Intelligence</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+body{background:#f0f4ff}
+.page{max-width:900px;margin:0 auto;padding:24px}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.07);padding:24px;margin-bottom:16px;color:#1e293b}
+.ann-card{border:1.5px solid #e2e8f0;border-radius:14px;padding:20px;margin-bottom:14px;background:#fff;transition:all .2s;position:relative}
+.ann-card:hover{border-color:#2563eb;box-shadow:0 4px 16px rgba(37,99,235,.1)}
+.ann-card.pinned{border-color:#fbbf24;background:linear-gradient(135deg,#fffbeb,#fff)}
+.ann-card.unread{border-left:4px solid #2563eb}
+.ann-card.unread.pinned{border-left:4px solid #f59e0b}
+.pin-badge{position:absolute;top:14px;right:14px;background:#fef3c7;color:#d97706;font-size:.7rem;font-weight:800;padding:3px 10px;border-radius:999px}
+.ann-cat{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.7rem;font-weight:800;margin-bottom:10px}
+.cat-general{background:#dbeafe;color:#1d4ed8}
+.cat-policy{background:#fee2e2;color:#991b1b}
+.cat-event{background:#dcfce7;color:#15803d}
+.cat-urgent{background:#fef2f2;color:#dc2626;animation:urgentPulse 2s infinite}
+@keyframes urgentPulse{0%,100%{opacity:1}50%{opacity:.7}}
+.cat-hr{background:#fce7f3;color:#be185d}
+.cat-it{background:#ede9fe;color:#6d28d9}
+.cat-finance{background:#f0fdf4;color:#15803d}
+.ann-title{font-size:1.05rem;font-weight:900;color:#1e293b;margin-bottom:6px}
+.ann-body{font-size:.85rem;color:#475569;line-height:1.7;white-space:pre-wrap;margin-bottom:12px}
+.ann-meta{display:flex;align-items:center;gap:12px;font-size:.75rem;color:#94a3b8;flex-wrap:wrap}
+.read-btn{padding:5px 14px;background:#f1f5f9;border:1.5px solid #e2e8f0;border-radius:8px;font-size:.75rem;font-weight:700;cursor:pointer;color:#475569;transition:all .2s}
+.read-btn:hover{background:#dbeafe;border-color:#93c5fd;color:#1d4ed8}
+.read-btn.done{background:#dcfce7;border-color:#86efac;color:#15803d}
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.filter-btn{padding:7px 16px;border:1.5px solid #e2e8f0;border-radius:9px;background:#fff;font-size:.8rem;font-weight:700;cursor:pointer;color:#64748b;transition:all .2s}
+.filter-btn.active{background:#2563eb;border-color:#2563eb;color:#fff}
+.compose-btn{background:#2563eb;color:#fff;border:none;padding:10px 22px;border-radius:10px;font-size:.87rem;font-weight:700;cursor:pointer}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal-box{background:#fff;border-radius:18px;padding:28px;width:min(620px,95vw);max-height:90vh;overflow-y:auto}
+.modal-title{font-size:1.05rem;font-weight:800;margin-bottom:18px;color:#1e293b}
+.form-group{margin-bottom:14px}
+.form-group label{font-size:.82rem;font-weight:600;color:#475569;display:block;margin-bottom:5px}
+.sim-input,.sim-select,.sim-textarea{width:100%;padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:.87rem;background:#f8fafc;font-family:inherit;color:#1e293b}
+.sim-textarea{resize:vertical;height:160px}
+.sim-input:focus,.sim-select:focus,.sim-textarea:focus{outline:none;border-color:#2563eb;background:#fff}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+.btn-cancel{padding:9px 20px;border:1.5px solid #e2e8f0;border-radius:8px;background:#fff;cursor:pointer;font-size:.85rem;font-weight:600;color:#475569}
+.unread-dot{width:8px;height:8px;border-radius:50%;background:#2563eb;display:inline-block;margin-right:4px}
+.toast{position:fixed;bottom:24px;right:24px;background:#1e293b;color:#fff;padding:12px 22px;border-radius:12px;font-size:.87rem;font-weight:600;z-index:9999;transform:translateY(80px);opacity:0;transition:all .3s}
+.toast.show{transform:translateY(0);opacity:1}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-brand">⚡ Workforce Intelligence</div>
+  <div class="nav-info">
+    <a href="employee-dashboard.html" class="btn btn-sm btn-outline">← Dashboard</a>
+    <span id="userName" class="nav-user"></span>
+    <button onclick="logout()" class="btn btn-sm btn-outline">Logout</button>
+  </div>
+</nav>
+<div class="page">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+    <div>
+      <h1 style="font-size:1.5rem;font-weight:900;color:#1e293b">📢 Announcements</h1>
+      <p style="color:#64748b;font-size:.9rem">Company news, policy updates and important notices</p>
+    </div>
+    <button class="compose-btn" id="composeBtn" style="display:none" onclick="openCompose()">+ New Announcement</button>
+  </div>
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterAnn('',this)">All</button>
+    <button class="filter-btn" onclick="filterAnn('general',this)">General</button>
+    <button class="filter-btn" onclick="filterAnn('policy',this)">Policy</button>
+    <button class="filter-btn" onclick="filterAnn('event',this)">Events</button>
+    <button class="filter-btn" onclick="filterAnn('urgent',this)">🚨 Urgent</button>
+    <button class="filter-btn" onclick="filterAnn('hr',this)">HR</button>
+    <button class="filter-btn" onclick="filterAnn('it',this)">IT</button>
+  </div>
+  <div id="annList"><div style="color:#94a3b8;text-align:center;padding:40px">Loading…</div></div>
+</div>
+
+<div class="modal-overlay" id="composeModal">
+  <div class="modal-box">
+    <div class="modal-title">📢 Create Announcement</div>
+    <div class="form-group"><label>Title *</label><input class="sim-input" id="an-title" placeholder="Announcement headline"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+      <div class="form-group" style="margin:0"><label>Category</label>
+        <select class="sim-select" id="an-cat">
+          <option value="general">General</option><option value="policy">Policy</option>
+          <option value="event">Event</option><option value="urgent">Urgent</option>
+          <option value="hr">HR</option><option value="it">IT</option><option value="finance">Finance</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin:0"><label>Target Audience</label>
+        <select class="sim-select" id="an-target">
+          <option value="all">All Employees</option><option value="2">Employees Only</option>
+          <option value="3">Managers & Above</option><option value="4">HR Only</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group"><label>Body *</label><textarea class="sim-textarea" id="an-body" placeholder="Write your announcement here…"></textarea></div>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+      <input type="checkbox" id="an-pin" style="width:16px;height:16px;accent-color:#2563eb">
+      <label for="an-pin" style="font-size:.85rem;font-weight:600;color:#1e293b;cursor:pointer">📌 Pin this announcement</label>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeCompose()">Cancel</button>
+      <button class="compose-btn" onclick="saveAnnouncement()">📤 Publish</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const API='http://localhost:5000/api';
+let token=localStorage.getItem('token'),role=parseInt(localStorage.getItem('role_id')||'2');
+if(!token)location.href='login.html';
+document.getElementById('userName').textContent=localStorage.getItem('full_name')||'User';
+if([1,3,4].includes(role))document.getElementById('composeBtn').style.display='';
+function logout(){localStorage.clear();location.href='login.html';}
+function authFetch(url,opts={}){opts.headers={...(opts.headers||{}),Authorization:'Bearer '+token,'Content-Type':'application/json'};return fetch(API+url,opts);}
+function toast(msg,ok=true){const t=document.getElementById('toast');t.textContent=msg;t.style.background=ok?'#16a34a':'#dc2626';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+const catCls={general:'cat-general',policy:'cat-policy',event:'cat-event',urgent:'cat-urgent',hr:'cat-hr',it:'cat-it',finance:'cat-finance'};
+const catLabel={general:'General',policy:'Policy Update',event:'Event',urgent:'🚨 URGENT',hr:'HR Notice',it:'IT Update',finance:'Finance'};
+let allAnn=[];
+async function loadAnn(){
+  try{
+    const r=await authFetch('/announcements');allAnn=await r.json();
+    renderAnn(allAnn);
+  }catch(e){document.getElementById('annList').innerHTML='<div style="color:#dc2626;text-align:center;padding:32px">Error loading announcements</div>';}
+}
+function filterAnn(cat,btn){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
+  renderAnn(cat?allAnn.filter(a=>a.category===cat):allAnn);
+}
+function renderAnn(items){
+  const el=document.getElementById('annList');
+  if(!items.length){el.innerHTML='<div style="color:#94a3b8;text-align:center;padding:40px">No announcements found.</div>';return;}
+  el.innerHTML=items.map(a=>`
+    <div class="ann-card ${a.is_pinned?'pinned':''} ${!a.is_read?'unread':''}" id="ann-${a.announcement_id}">
+      ${a.is_pinned?'<span class="pin-badge">📌 Pinned</span>':''}
+      ${!a.is_read?'<span class="unread-dot"></span>':''}
+      <span class="ann-cat ${catCls[a.category]||'cat-general'}">${catLabel[a.category]||a.category}</span>
+      <div class="ann-title">${a.title}</div>
+      <div class="ann-body">${a.body}</div>
+      <div class="ann-meta">
+        <span>👤 ${a.author||'Admin'}</span>
+        <span>🕐 ${new Date(a.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</span>
+        <span>👁️ ${a.read_count||0} read</span>
+        ${a.is_read
+          ?'<span class="read-btn done">✅ Read</span>'
+          :`<button class="read-btn" onclick="markRead(${a.announcement_id},this)">Mark as Read</button>`}
+        ${[1,3,4].includes(role)&&!a.is_read?`<button onclick="archiveAnn(${a.announcement_id})" style="padding:5px 12px;background:#fee2e2;color:#dc2626;border:none;border-radius:8px;font-size:.72rem;font-weight:700;cursor:pointer">Archive</button>`:''}
+      </div>
+    </div>`).join('');
+}
+async function markRead(id,btn){
+  await authFetch(`/announcements/${id}/read`,{method:'POST'});
+  btn.className='read-btn done';btn.textContent='✅ Read';
+  document.getElementById('ann-'+id)?.classList.remove('unread');
+  const ann=allAnn.find(a=>a.announcement_id===id);if(ann)ann.is_read=1;
+}
+async function archiveAnn(id){
+  if(!confirm('Archive this announcement?'))return;
+  const r=await authFetch(`/announcements/${id}`,{method:'DELETE'});
+  if(r.ok){toast('Archived');allAnn=allAnn.filter(a=>a.announcement_id!==id);renderAnn(allAnn);}
+}
+function openCompose(){document.getElementById('an-title').value='';document.getElementById('an-body').value='';document.getElementById('an-pin').checked=false;document.getElementById('composeModal').classList.add('open');}
+function closeCompose(){document.getElementById('composeModal').classList.remove('open');}
+async function saveAnnouncement(){
+  const body={title:document.getElementById('an-title').value,body:document.getElementById('an-body').value,category:document.getElementById('an-cat').value,target_roles:document.getElementById('an-target').value,is_pinned:document.getElementById('an-pin').checked};
+  if(!body.title||!body.body)return toast('Title and body required',false);
+  const r=await authFetch('/announcements',{method:'POST',body:JSON.stringify(body)});
+  const d=await r.json();r.ok?(toast('✅ Announcement published'),closeCompose(),loadAnn()):toast(d.message||'Error',false);
+}
+loadAnn();
+</script>
+</body>
+</html>

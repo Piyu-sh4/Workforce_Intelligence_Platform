@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Settings Center – Workforce Intelligence</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .settings-layout{display:grid;grid-template-columns:220px 1fr;gap:0;min-height:calc(100vh - 60px)}
+    .settings-sidebar{background:#1e293b;padding:20px 0;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto}
+    .settings-sidebar h3{color:#94a3b8;font-size:.7rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:16px 20px 8px}
+    .sidebar-link{display:flex;align-items:center;gap:10px;padding:10px 20px;color:#cbd5e1;text-decoration:none;font-size:.87rem;font-weight:500;cursor:pointer;border:none;background:none;width:100%;text-align:left;transition:all .2s}
+    .sidebar-link:hover{background:rgba(255,255,255,.06);color:#fff}
+    .sidebar-link.active{background:rgba(37,99,235,.3);color:#93c5fd;border-right:3px solid #2563eb}
+    .sidebar-link .icon{font-size:1rem;width:20px;text-align:center}
+    .settings-main{padding:28px;background:#f0f4ff}
+    .panel{display:none}.panel.active{display:block}
+    .panel-title{font-size:1.25rem;font-weight:800;color:#1e293b;margin-bottom:6px}
+    .panel-sub{color:#64748b;font-size:.88rem;margin-bottom:24px}
+    .settings-card{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);padding:24px;margin-bottom:20px}
+    .settings-card h4{font-size:.95rem;font-weight:700;color:#1e293b;margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid #f1f5f9}
+    .setting-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+    .setting-row label{font-size:.82rem;font-weight:600;color:#475569;display:block;margin-bottom:6px}
+    .setting-row input,.setting-row select,.setting-row textarea{width:100%;padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:.87rem;transition:border .2s;background:#f8fafc}
+    .setting-row input:focus,.setting-row select:focus,.setting-row textarea:focus{outline:none;border-color:#2563eb;background:#fff}
+    .setting-desc{font-size:.75rem;color:#94a3b8;margin-top:4px}
+    .save-btn{background:#2563eb;color:#fff;border:none;padding:10px 28px;border-radius:10px;font-size:.88rem;font-weight:700;cursor:pointer;transition:background .2s}
+    .save-btn:hover{background:#1d4ed8}
+    .save-btn.success{background:#16a34a}
+    .loc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+    .loc-card{border:1.5px solid #e2e8f0;border-radius:12px;padding:16px;background:#f8fafc;position:relative}
+    .loc-card:hover{border-color:#2563eb}
+    .loc-city{font-size:1.05rem;font-weight:800;color:#1e293b}
+    .loc-state{font-size:.8rem;color:#64748b;margin-bottom:8px}
+    .loc-info{font-size:.78rem;color:#64748b;line-height:1.7}
+    .loc-cap{display:inline-block;background:#dbeafe;color:#1d4ed8;padding:2px 10px;border-radius:999px;font-size:.75rem;font-weight:700;margin-bottom:8px}
+    .loc-actions{display:flex;gap:6px;margin-top:12px}
+    .policy-list{display:flex;flex-direction:column;gap:10px}
+    .policy-item{border:1.5px solid #e2e8f0;border-radius:10px;padding:14px;display:flex;justify-content:space-between;align-items:center;background:#f8fafc}
+    .policy-item:hover{border-color:#2563eb;background:#fff}
+    .policy-name{font-weight:700;color:#1e293b;font-size:.9rem}
+    .policy-meta{font-size:.76rem;color:#94a3b8;margin-top:2px}
+    .cat-badge{padding:3px 10px;border-radius:999px;font-size:.72rem;font-weight:700}
+    .cat-leave{background:#dcfce7;color:#15803d}
+    .cat-safety{background:#fee2e2;color:#991b1b}
+    .cat-work{background:#dbeafe;color:#1d4ed8}
+    .cat-conduct{background:#fef9c3;color:#854d0e}
+    .toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #f1f5f9}
+    .toggle-row:last-child{border:none}
+    .toggle-info{flex:1}
+    .toggle-label{font-size:.87rem;font-weight:600;color:#1e293b}
+    .toggle-desc{font-size:.76rem;color:#94a3b8;margin-top:2px}
+    .switch{position:relative;display:inline-block;width:44px;height:24px;flex-shrink:0}
+    .switch input{opacity:0;width:0;height:0}
+    .slider{position:absolute;cursor:pointer;inset:0;background:#cbd5e1;border-radius:24px;transition:.3s}
+    .slider:before{position:absolute;content:"";height:18px;width:18px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s}
+    input:checked+.slider{background:#2563eb}
+    input:checked+.slider:before{transform:translateX(20px)}
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;align-items:center;justify-content:center}
+    .modal-overlay.open{display:flex}
+    .modal-box{background:#fff;border-radius:18px;padding:28px;width:min(560px,95vw);max-height:90vh;overflow-y:auto}
+    .modal-title{font-size:1.05rem;font-weight:800;margin-bottom:18px;color:#1e293b}
+    .form-group{margin-bottom:14px}
+    .form-group label{font-size:.82rem;font-weight:600;color:#475569;display:block;margin-bottom:5px}
+    .form-group input,.form-group select,.form-group textarea{width:100%;padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:.87rem}
+    .form-group textarea{height:100px;resize:vertical}
+    .modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+    .btn-cancel{padding:9px 20px;border:1.5px solid #e2e8f0;border-radius:8px;background:#fff;cursor:pointer;font-size:.85rem;font-weight:600}
+    .btn-save{padding:9px 20px;background:#2563eb;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:.85rem;font-weight:700}
+    .toast{position:fixed;bottom:24px;right:24px;background:#1e293b;color:#fff;padding:12px 22px;border-radius:12px;font-size:.87rem;font-weight:600;z-index:9999;transform:translateY(80px);opacity:0;transition:all .3s}
+    .toast.show{transform:translateY(0);opacity:1}
+    @media(max-width:700px){.settings-layout{grid-template-columns:1fr}.settings-sidebar{display:none}.setting-row{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-brand">⚡ Workforce Intelligence</div>
+  <div class="nav-info">
+    <a href="admin-dashboard.html" class="btn btn-sm btn-outline">← Dashboard</a>
+    <span id="adminName" class="nav-user"></span>
+    <span class="badge badge-admin">Admin</span>
+    <button onclick="logout()" class="btn btn-sm btn-outline">Logout</button>
+  </div>
+</nav>
+
+<div class="settings-layout">
+  <!-- Sidebar -->
+  <aside class="settings-sidebar">
+    <h3>Company</h3>
+    <button class="sidebar-link active" onclick="showPanel('company')"><span class="icon">🏢</span>Company Profile</button>
+    <button class="sidebar-link" onclick="showPanel('work')"><span class="icon">⚙️</span>Work Policies</button>
+    <button class="sidebar-link" onclick="showPanel('locations')"><span class="icon">📍</span>Office Locations</button>
+    <button class="sidebar-link" onclick="showPanel('policies')"><span class="icon">📋</span>Policy Documents</button>
+    <h3>Finance</h3>
+    <button class="sidebar-link" onclick="showPanel('tax')"><span class="icon">💰</span>Tax Rules</button>
+    <button class="sidebar-link" onclick="showPanel('loan')"><span class="icon">🏦</span>Loan Rules</button>
+    <h3>Safety</h3>
+    <button class="sidebar-link" onclick="showPanel('safety')"><span class="icon">🛡️</span>Safety Rules</button>
+    <h3>System</h3>
+    <button class="sidebar-link" onclick="showPanel('notifications')"><span class="icon">🔔</span>Notifications</button>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="settings-main">
+
+    <!-- Company Profile -->
+    <div id="panel-company" class="panel active">
+      <div class="panel-title">🏢 Company Profile</div>
+      <div class="panel-sub">Basic company information and legal identifiers.</div>
+      <div class="settings-card">
+        <h4>Legal Information</h4>
+        <div class="setting-row">
+          <div><label>Company Name</label><input id="s-name" type="text"><div class="setting-desc">Official registered name</div></div>
+          <div><label>CIN</label><input id="s-cin" type="text"><div class="setting-desc">Corporate Identification Number</div></div>
+        </div>
+        <div class="setting-row">
+          <div><label>GSTIN</label><input id="s-gstin" type="text"></div>
+          <div><label>PAN</label><input id="s-pan" type="text"></div>
+        </div>
+        <div class="setting-row">
+          <div><label>HR Email</label><input id="s-email" type="email"></div>
+          <div><label>Phone</label><input id="s-phone" type="text"></div>
+        </div>
+        <div class="setting-row">
+          <div><label>Website</label><input id="s-website" type="url"></div>
+          <div><label>Founded Year</label><input id="s-founded" type="number"></div>
+        </div>
+        <div class="setting-row">
+          <div><label>Financial Year Cycle</label>
+            <select id="s-fy"><option value="April-March">April – March</option><option value="January-December">January – December</option></select>
+          </div>
+        </div>
+        <button class="save-btn" onclick="saveGroup('company')">💾 Save Company Settings</button>
+      </div>
+    </div>
+
+    <!-- Work Policies -->
+    <div id="panel-work" class="panel">
+      <div class="panel-title">⚙️ Work Policies</div>
+      <div class="panel-sub">Shift hours, probation, overtime, and hybrid work rules.</div>
+      <div class="settings-card">
+        <h4>Working Hours & Rules</h4>
+        <div class="setting-row">
+          <div><label>Default Shift Hours</label><input id="w-shift_hours" type="number" min="4" max="12"><div class="setting-desc">Standard work hours per day</div></div>
+          <div><label>OT Multiplier</label><input id="w-ot_multiplier" type="number" step="0.1"><div class="setting-desc">e.g. 1.5 = 150% of hourly rate</div></div>
+        </div>
+        <div class="setting-row">
+          <div><label>Probation Period (months)</label><input id="w-probation_months" type="number" min="0" max="24"></div>
+          <div><label>Notice Period (days)</label><input id="w-notice_period_days" type="number" min="0" max="180"></div>
+        </div>
+        <div class="setting-row">
+          <div><label>Weekly Off</label>
+            <select id="w-week_off">
+              <option value="Sunday">Sunday</option><option value="Saturday">Saturday</option>
+              <option value="Saturday,Sunday">Saturday & Sunday</option>
+            </select>
+          </div>
+          <div><label>Max WFH Days / Week</label><input id="w-max_wfh_days" type="number" min="0" max="5"></div>
+        </div>
+        <button class="save-btn" onclick="saveGroup('work')">💾 Save Work Settings</button>
+      </div>
+    </div>
+
+    <!-- Tax Rules -->
+    <div id="panel-tax" class="panel">
+      <div class="panel-title">💰 Tax Rules</div>
+      <div class="panel-sub">PF, ESI, HRA, and income tax configuration.</div>
+      <div class="settings-card">
+        <h4>Income Tax Exemptions</h4>
+        <div class="setting-row">
+          <div><label>Old Regime Basic Exemption (₹)</label><input id="t-old_regime_basic_exemption" type="number"></div>
+          <div><label>New Regime Basic Exemption (₹)</label><input id="t-new_regime_basic_exemption" type="number"></div>
+        </div>
+        <div class="setting-row">
+          <div><label>Standard Deduction (₹)</label><input id="t-standard_deduction" type="number"></div>
+          <div><label>Professional Tax / Month (₹)</label><input id="t-professional_tax_monthly" type="number"></div>
+        </div>
+      </div>
+      <div class="settings-card">
+        <h4>PF & ESI</h4>
+        <div class="setting-row">
+          <div><label>Employee PF %</label><input id="t-pf_employee_percent" type="number" step="0.01"></div>
+          <div><label>Employer PF %</label><input id="t-pf_employer_percent" type="number" step="0.01"></div>
+        </div>
+        <div class="setting-row">
+          <div><label>Employee ESI %</label><input id="t-esi_employee_percent" type="number" step="0.01"></div>
+          <div><label>Employer ESI %</label><input id="t-esi_employer_percent" type="number" step="0.01"></div>
+        </div>
+      </div>
+      <div class="settings-card">
+        <h4>HRA Calculation</h4>
+        <div class="setting-row">
+          <div><label>HRA % (Metro Cities)</label><input id="t-hra_metro_percent" type="number"><div class="setting-desc">Mumbai, Delhi, Bengaluru, Kolkata</div></div>
+          <div><label>HRA % (Non-Metro)</label><input id="t-hra_non_metro_percent" type="number"></div>
+        </div>
+        <button class="save-btn" onclick="saveGroup('tax')">💾 Save Tax Settings</button>
+      </div>
+    </div>
+
+    <!-- Loan Rules -->
+    <div id="panel-loan" class="panel">
+      <div class="panel-title">🏦 Loan Rules</div>
+      <div class="panel-sub">Eligibility, limits and interest rate configuration.</div>
+      <div class="settings-card">
+        <h4>Loan Limits</h4>
+        <div class="setting-row">
+          <div><label>Max Home Loan (salary months)</label><input id="l-max_home_loan_salary_months" type="number"></div>
+          <div><label>Max Vehicle Loan (salary months)</label><input id="l-max_vehicle_loan_months" type="number"></div>
+        </div>
+        <div class="setting-row">
+          <div><label>Max Personal Loan (salary months)</label><input id="l-max_personal_loan_months" type="number"></div>
+          <div><label>Min Employment (months) to Apply</label><input id="l-min_tenure_months" type="number"></div>
+        </div>
+        <div class="setting-row">
+          <div><label>Max EMI as % of Gross Salary</label><input id="l-max_emi_salary_percent" type="number"><div class="setting-desc">e.g. 40 = EMI cannot exceed 40% of gross</div></div>
+          <div><label>Default Annual Interest Rate %</label><input id="l-default_interest_rate" type="number" step="0.1"></div>
+        </div>
+        <button class="save-btn" onclick="saveGroup('loan')">💾 Save Loan Settings</button>
+      </div>
+    </div>
+
+    <!-- Safety Rules -->
+    <div id="panel-safety" class="panel">
+      <div class="panel-title">🛡️ Safety Rules</div>
+      <div class="panel-sub">Women safety, night shift, and emergency configuration.</div>
+      <div class="settings-card">
+        <h4>SOS & Emergency</h4>
+        <div class="setting-row">
+          <div><label>SOS Alert Emails (comma-separated)</label><input id="sf-sos_alert_emails" type="text" placeholder="security@company.in,hr@company.in"></div>
+          <div><label>Safe Check-in Interval (mins)</label><input id="sf-safe_checkin_interval_mins" type="number" min="5" max="120"></div>
+        </div>
+      </div>
+      <div class="settings-card">
+        <h4>Night Shift Rules</h4>
+        <div class="setting-row">
+          <div><label>Night Shift Start (24-hr hour)</label><input id="sf-night_shift_start_hour" type="number" min="17" max="23"><div class="setting-desc">e.g. 20 = 8:00 PM</div></div>
+          <div><label>Night Shift End (24-hr hour)</label><input id="sf-night_shift_end_hour" type="number" min="0" max="8"><div class="setting-desc">e.g. 6 = 6:00 AM</div></div>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info"><div class="toggle-label">Mandatory Female Cab After Night Shift</div><div class="toggle-desc">Auto-assign female driver preference for women employees post night shift</div></div>
+          <label class="switch"><input type="checkbox" id="sf-female_cab_mandatory_night"><span class="slider"></span></label>
+        </div>
+        <button class="save-btn" onclick="saveGroup('safety')" style="margin-top:16px">💾 Save Safety Settings</button>
+      </div>
+    </div>
+
+    <!-- Notifications -->
+    <div id="panel-notifications" class="panel">
+      <div class="panel-title">🔔 Notification Rules</div>
+      <div class="panel-sub">Control which events trigger email or push notifications.</div>
+      <div class="settings-card">
+        <h4>Email Triggers</h4>
+        <div class="toggle-row">
+          <div class="toggle-info"><div class="toggle-label">Leave Approval</div><div class="toggle-desc">Notify employees when leave is approved or rejected</div></div>
+          <label class="switch"><input type="checkbox" id="n-leave_approval_email"><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info"><div class="toggle-label">Salary Slip Generated</div><div class="toggle-desc">Send payslip email on salary processing</div></div>
+          <label class="switch"><input type="checkbox" id="n-salary_slip_email"><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info"><div class="toggle-label">Birthday Wishes</div><div class="toggle-desc">Auto-send birthday greetings to employees</div></div>
+          <label class="switch"><input type="checkbox" id="n-birthday_wishes"><span class="slider"></span></label>
+        </div>
+        <button class="save-btn" onclick="saveGroup('notification')" style="margin-top:16px">💾 Save Notification Settings</button>
+      </div>
+    </div>
+
+    <!-- Office Locations -->
+    <div id="panel-locations" class="panel">
+      <div class="panel-title">📍 Office Locations</div>
+      <div class="panel-sub">Manage all company office locations across India.</div>
+      <button class="save-btn" onclick="openLocationModal()" style="margin-bottom:18px">+ Add Location</button>
+      <div class="loc-grid" id="locGrid">
+        <div style="color:#94a3b8;font-size:.87rem">Loading locations…</div>
+      </div>
+    </div>
+
+    <!-- Policy Documents -->
+    <div id="panel-policies" class="panel">
+      <div class="panel-title">📋 Policy Documents</div>
+      <div class="panel-sub">Manage HR, safety, and conduct policy documents.</div>
+      <button class="save-btn" onclick="openPolicyModal()" style="margin-bottom:18px">+ Add Policy</button>
+      <div class="policy-list" id="policyList">
+        <div style="color:#94a3b8;font-size:.87rem">Loading policies…</div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Location Modal -->
+<div class="modal-overlay" id="locModal">
+  <div class="modal-box">
+    <div class="modal-title" id="locModalTitle">Add Office Location</div>
+    <input type="hidden" id="locId">
+    <div class="form-group"><label>City *</label><input id="locCity" type="text"></div>
+    <div class="form-group"><label>State</label><input id="locState" type="text"></div>
+    <div class="form-group"><label>Full Address</label><textarea id="locAddress"></textarea></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-group"><label>Pincode</label><input id="locPin" type="text"></div>
+      <div class="form-group"><label>Capacity (seats)</label><input id="locCap" type="number"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-group"><label>HR Contact Email</label><input id="locHR" type="text"></div>
+      <div class="form-group"><label>Emergency Phone</label><input id="locEmergency" type="text"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeLocModal()">Cancel</button>
+      <button class="btn-save" onclick="saveLocation()">Save Location</button>
+    </div>
+  </div>
+</div>
+
+<!-- Policy Modal -->
+<div class="modal-overlay" id="polModal">
+  <div class="modal-box">
+    <div class="modal-title">Add Policy Document</div>
+    <input type="hidden" id="polId">
+    <div class="form-group"><label>Policy Name *</label><input id="polName" type="text" placeholder="e.g. Leave Policy 2025"></div>
+    <div class="form-group"><label>Category</label>
+      <select id="polCat">
+        <option value="leave">Leave</option><option value="work">Work</option>
+        <option value="safety">Safety</option><option value="conduct">Conduct</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Effective Date</label><input id="polDate" type="date"></div>
+    <div class="form-group"><label>Content</label><textarea id="polContent" style="height:160px" placeholder="Paste full policy text here…"></textarea></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closePolModal()">Cancel</button>
+      <button class="btn-save" onclick="savePolicy()">Save Policy</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = 'http://localhost:5000/api';
+let token = localStorage.getItem('token');
+if (!token) location.href = 'login.html';
+document.getElementById('adminName').textContent = localStorage.getItem('full_name') || 'Admin';
+
+function logout() { localStorage.clear(); location.href = 'login.html'; }
+
+function authFetch(url, opts = {}) {
+  opts.headers = { ...(opts.headers || {}), Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' };
+  return fetch(API + url, opts);
+}
+
+function toast(msg, ok = true) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.background = ok ? '#16a34a' : '#dc2626';
+  t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function showPanel(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sidebar-link').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (id === 'locations') loadLocations();
+  if (id === 'policies') loadPolicies();
+}
+
+// ── Load all settings ──
+async function loadSettings() {
+  try {
+    const r = await authFetch('/settings');
+    const d = await r.json();
+    const s = d.settings || {};
+    const set = (id, grp, key) => {
+      const el = document.getElementById(id);
+      if (!el || !s[grp] || !s[grp][key]) return;
+      const val = s[grp][key].value;
+      if (el.type === 'checkbox') el.checked = val === true || val === 1 || val === '1';
+      else el.value = val;
+    };
+    // company
+    set('s-name','company','name'); set('s-cin','company','cin'); set('s-gstin','company','gstin');
+    set('s-pan','company','pan'); set('s-email','company','email'); set('s-phone','company','phone');
+    set('s-website','company','website'); set('s-founded','company','founded_year'); set('s-fy','company','financial_year');
+    // work
+    set('w-shift_hours','work','default_shift_hours'); set('w-ot_multiplier','work','ot_multiplier');
+    set('w-probation_months','work','probation_months'); set('w-notice_period_days','work','notice_period_days');
+    set('w-week_off','work','week_off'); set('w-max_wfh_days','work','max_wfh_days');
+    // tax
+    set('t-old_regime_basic_exemption','tax','old_regime_basic_exemption');
+    set('t-new_regime_basic_exemption','tax','new_regime_basic_exemption');
+    set('t-standard_deduction','tax','standard_deduction');
+    set('t-professional_tax_monthly','tax','professional_tax_monthly');
+    set('t-pf_employee_percent','tax','pf_employee_percent'); set('t-pf_employer_percent','tax','pf_employer_percent');
+    set('t-esi_employee_percent','tax','esi_employee_percent'); set('t-esi_employer_percent','tax','esi_employer_percent');
+    set('t-hra_metro_percent','tax','hra_metro_percent'); set('t-hra_non_metro_percent','tax','hra_non_metro_percent');
+    // loan
+    set('l-max_home_loan_salary_months','loan','max_home_loan_salary_months');
+    set('l-max_vehicle_loan_months','loan','max_vehicle_loan_months');
+    set('l-max_personal_loan_months','loan','max_personal_loan_months');
+    set('l-min_tenure_months','loan','min_tenure_months');
+    set('l-max_emi_salary_percent','loan','max_emi_salary_percent');
+    set('l-default_interest_rate','loan','default_interest_rate');
+    // safety
+    set('sf-sos_alert_emails','safety','sos_alert_emails');
+    set('sf-safe_checkin_interval_mins','safety','safe_checkin_interval_mins');
+    set('sf-night_shift_start_hour','safety','night_shift_start_hour');
+    set('sf-night_shift_end_hour','safety','night_shift_end_hour');
+    set('sf-female_cab_mandatory_night','safety','female_cab_mandatory_night');
+    // notification
+    set('n-leave_approval_email','notification','leave_approval_email');
+    set('n-salary_slip_email','notification','salary_slip_email');
+    set('n-birthday_wishes','notification','birthday_wishes');
+  } catch(e) { toast('Could not load settings', false); }
+}
+
+function collectGroup(prefix, group) {
+  const settings = [];
+  document.querySelectorAll(`[id^="${prefix}"]`).forEach(el => {
+    const key = el.id.replace(prefix + '-', '');
+    const val = el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value;
+    settings.push({ setting_group: group, setting_key: key, setting_value: val });
+  });
+  return settings;
+}
+
+async function saveGroup(group) {
+  const prefixMap = {company:'s',work:'w',tax:'t',loan:'l',safety:'sf',notification:'n'};
+  const prefix = prefixMap[group];
+  const settings = collectGroup(prefix, group);
+  try {
+    const r = await authFetch('/settings/bulk', { method:'POST', body: JSON.stringify({ settings }) });
+    const d = await r.json();
+    if (r.ok) toast('✅ ' + d.message);
+    else toast(d.message || 'Save failed', false);
+  } catch(e) { toast('Network error', false); }
+}
+
+// ── Locations ──
+async function loadLocations() {
+  const grid = document.getElementById('locGrid');
+  grid.innerHTML = '<div style="color:#94a3b8">Loading…</div>';
+  try {
+    const r = await authFetch('/settings/locations');
+    const locs = await r.json();
+    if (!locs.length) { grid.innerHTML = '<div style="color:#94a3b8">No locations yet.</div>'; return; }
+    grid.innerHTML = locs.map(l => `
+      <div class="loc-card">
+        <div class="loc-city">${l.city}</div>
+        <div class="loc-state">${l.state || ''}</div>
+        <span class="loc-cap">${l.capacity} seats</span>
+        <div class="loc-info">
+          📍 ${l.address || '–'}<br>
+          📌 ${l.pincode || '–'}<br>
+          👤 ${l.hr_contact || '–'}<br>
+          🚨 ${l.emergency_contact || '–'}
+        </div>
+        <div class="loc-actions">
+          <button class="action-btn btn-edit" onclick="editLoc(${JSON.stringify(l).replace(/"/g,'&quot;')})">Edit</button>
+          <button class="action-btn btn-delete" onclick="deleteLoc(${l.location_id})">Remove</button>
+        </div>
+      </div>`).join('');
+  } catch(e) { grid.innerHTML = '<div style="color:#dc2626">Error loading locations</div>'; }
+}
+
+function openLocationModal(){ document.getElementById('locId').value=''; document.getElementById('locModalTitle').textContent='Add Office Location'; ['City','State','Address','Pin','Cap','HR','Emergency'].forEach(f=>document.getElementById('loc'+f).value=''); document.getElementById('locModal').classList.add('open'); }
+function closeLocModal(){ document.getElementById('locModal').classList.remove('open'); }
+function editLoc(l){ document.getElementById('locId').value=l.location_id; document.getElementById('locModalTitle').textContent='Edit Location'; document.getElementById('locCity').value=l.city||''; document.getElementById('locState').value=l.state||''; document.getElementById('locAddress').value=l.address||''; document.getElementById('locPin').value=l.pincode||''; document.getElementById('locCap').value=l.capacity||''; document.getElementById('locHR').value=l.hr_contact||''; document.getElementById('locEmergency').value=l.emergency_contact||''; document.getElementById('locModal').classList.add('open'); }
+
+async function saveLocation() {
+  const id = document.getElementById('locId').value;
+  const body = { city:document.getElementById('locCity').value, state:document.getElementById('locState').value, address:document.getElementById('locAddress').value, pincode:document.getElementById('locPin').value, capacity:document.getElementById('locCap').value||0, hr_contact:document.getElementById('locHR').value, emergency_contact:document.getElementById('locEmergency').value };
+  const url = id ? `/settings/locations/${id}` : '/settings/locations';
+  const method = id ? 'PUT' : 'POST';
+  const r = await authFetch(url, { method, body: JSON.stringify(body) });
+  const d = await r.json();
+  if (r.ok) { toast('✅ ' + d.message); closeLocModal(); loadLocations(); }
+  else toast(d.message||'Error', false);
+}
+
+async function deleteLoc(id) {
+  if (!confirm('Remove this location?')) return;
+  const r = await authFetch(`/settings/locations/${id}`, { method:'DELETE' });
+  const d = await r.json();
+  if (r.ok) { toast('Location removed'); loadLocations(); }
+  else toast(d.message||'Error', false);
+}
+
+// ── Policies ──
+async function loadPolicies() {
+  const list = document.getElementById('policyList');
+  list.innerHTML = '<div style="color:#94a3b8">Loading…</div>';
+  try {
+    const r = await authFetch('/settings/policies');
+    const rows = await r.json();
+    if (!rows.length) { list.innerHTML = '<div style="color:#94a3b8">No policies yet.</div>'; return; }
+    const catCls = {leave:'cat-leave',safety:'cat-safety',work:'cat-work',conduct:'cat-conduct'};
+    list.innerHTML = rows.map(p => `
+      <div class="policy-item">
+        <div>
+          <div class="policy-name">${p.policy_name} <span class="cat-badge ${catCls[p.category]||'cat-work'}">${p.category}</span></div>
+          <div class="policy-meta">v${p.version} · Effective ${p.effective_date ? new Date(p.effective_date).toLocaleDateString() : 'N/A'}</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="action-btn btn-edit" onclick="viewPolicy(${JSON.stringify(p.content).replace(/"/g,'&quot;')},${JSON.stringify(p.policy_name).replace(/"/g,'&quot;')})">View</button>
+          <button class="action-btn btn-delete" onclick="deletePolicy(${p.policy_id})">Archive</button>
+        </div>
+      </div>`).join('');
+  } catch(e) { list.innerHTML = '<div style="color:#dc2626">Error loading policies</div>'; }
+}
+
+function openPolicyModal(){ document.getElementById('polId').value=''; ['polName','polContent','polDate'].forEach(id=>document.getElementById(id).value=''); document.getElementById('polCat').value='leave'; document.getElementById('polModal').classList.add('open'); }
+function closePolModal(){ document.getElementById('polModal').classList.remove('open'); }
+function viewPolicy(content, name){ document.getElementById('polName').value=name; document.getElementById('polContent').value=content; document.getElementById('polModal').classList.add('open'); }
+
+async function savePolicy() {
+  const body = { policy_name:document.getElementById('polName').value, category:document.getElementById('polCat').value, content:document.getElementById('polContent').value, effective_date:document.getElementById('polDate').value||null, version:'1.0' };
+  const r = await authFetch('/settings/policies', { method:'POST', body: JSON.stringify(body) });
+  const d = await r.json();
+  if (r.ok) { toast('✅ Policy saved'); closePolModal(); loadPolicies(); }
+  else toast(d.message||'Error', false);
+}
+
+async function deletePolicy(id) {
+  if (!confirm('Archive this policy?')) return;
+  const r = await authFetch(`/settings/policies/${id}`, { method:'DELETE' });
+  if (r.ok) { toast('Policy archived'); loadPolicies(); }
+}
+
+loadSettings();
+</script>
+</body>
+</html>

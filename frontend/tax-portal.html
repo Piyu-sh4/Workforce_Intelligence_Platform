@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Income Tax Portal – Workforce Intelligence</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .tab-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;background:#f1f5f9;padding:8px;border-radius:14px}
+    .tab-btn{padding:8px 18px;border:none;border-radius:10px;cursor:pointer;font-size:.85rem;font-weight:600;background:transparent;color:#64748b;transition:all .2s}
+    .tab-btn.active{background:#fff;color:#2563eb;box-shadow:0 2px 8px rgba(37,99,235,.15)}
+    .tab-panel{display:none}.tab-panel.active{display:block}
+    .card{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.07);padding:24px;margin-bottom:20px}
+    .card-title{font-size:1rem;font-weight:800;color:#1e293b;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+    .regime-toggle{display:flex;gap:0;border:1.5px solid #e2e8f0;border-radius:10px;overflow:hidden;margin-bottom:24px;max-width:320px}
+    .regime-btn{flex:1;padding:12px;border:none;cursor:pointer;font-size:.88rem;font-weight:700;transition:all .2s;background:#f8fafc;color:#64748b}
+    .regime-btn.active{background:#2563eb;color:#fff}
+    .deduction-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-bottom:16px}
+    .deduction-item label{font-size:.78rem;font-weight:600;color:#475569;display:block;margin-bottom:5px}
+    .deduction-item input{width:100%;padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:.87rem;background:#f8fafc}
+    .deduction-item input:focus{outline:none;border-color:#2563eb;background:#fff}
+    .tax-result{background:linear-gradient(135deg,#1e3a8a,#2563eb);border-radius:16px;padding:24px;color:#fff;margin-bottom:20px}
+    .tax-result-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px;margin-top:16px}
+    .result-item{background:rgba(255,255,255,.12);border-radius:12px;padding:14px;text-align:center}
+    .result-value{font-size:1.4rem;font-weight:900;color:#fff}
+    .result-label{font-size:.75rem;color:#bfdbfe;margin-top:4px}
+    .slab-table{width:100%;border-collapse:collapse;font-size:.83rem}
+    .slab-table th{background:#f8fafc;padding:10px 12px;text-align:left;font-weight:700;color:#475569;border-bottom:2px solid #e2e8f0}
+    .slab-table td{padding:10px 12px;border-bottom:1px solid #f1f5f9}
+    .slab-table tr:hover td{background:#f0f9ff}
+    .slab-table tr.active-row td{background:#eff6ff;font-weight:700;color:#2563eb}
+    .compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+    .compare-card{border:2px solid #e2e8f0;border-radius:14px;padding:20px;text-align:center}
+    .compare-card.winner{border-color:#16a34a;background:#f0fdf4}
+    .compare-card.loser{border-color:#e2e8f0;background:#f8fafc}
+    .compare-title{font-size:1rem;font-weight:800;margin-bottom:8px}
+    .compare-tax{font-size:2rem;font-weight:900;color:#1e293b}
+    .compare-saving{font-size:.85rem;color:#16a34a;font-weight:700;margin-top:6px}
+    .win-badge{display:inline-block;background:#16a34a;color:#fff;padding:3px 12px;border-radius:999px;font-size:.75rem;font-weight:700;margin-top:8px}
+    .form16-card{border:1.5px solid #e2e8f0;border-radius:12px;padding:16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+    .form16-card:hover{border-color:#2563eb;background:#f8fafc}
+    .decl-status{display:inline-block;padding:4px 12px;border-radius:999px;font-size:.75rem;font-weight:700}
+    .st-draft{background:#fef9c3;color:#854d0e}
+    .st-submitted{background:#dbeafe;color:#1d4ed8}
+    .st-approved{background:#dcfce7;color:#15803d}
+    .btn-primary{background:#2563eb;color:#fff;border:none;padding:10px 28px;border-radius:10px;font-size:.87rem;font-weight:700;cursor:pointer;transition:background .2s}
+    .btn-primary:hover{background:#1d4ed8}
+    .btn-outline{border:1.5px solid #2563eb;color:#2563eb;background:#fff;padding:10px 22px;border-radius:10px;font-size:.87rem;font-weight:700;cursor:pointer}
+    .section-divider{font-size:.8rem;font-weight:700;color:#94a3b8;letter-spacing:1px;text-transform:uppercase;margin:18px 0 10px;padding-bottom:6px;border-bottom:1px solid #f1f5f9}
+    .progress-bar-wrap{background:#e2e8f0;border-radius:999px;height:8px;margin-top:8px;overflow:hidden}
+    .progress-bar{height:100%;border-radius:999px;background:#2563eb;transition:width .5s}
+    .toast{position:fixed;bottom:24px;right:24px;background:#1e293b;color:#fff;padding:12px 22px;border-radius:12px;font-size:.87rem;font-weight:600;z-index:9999;transform:translateY(80px);opacity:0;transition:all .3s}
+    .toast.show{transform:translateY(0);opacity:1}
+    @media(max-width:600px){.compare-grid{grid-template-columns:1fr}.deduction-grid{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-brand">⚡ Workforce Intelligence</div>
+  <div class="nav-info">
+    <a href="employee-dashboard.html" class="btn btn-sm btn-outline">← Dashboard</a>
+    <span id="userName" class="nav-user"></span>
+    <button onclick="logout()" class="btn btn-sm btn-outline">Logout</button>
+  </div>
+</nav>
+
+<div style="max-width:1000px;margin:0 auto;padding:24px">
+  <div style="margin-bottom:20px">
+    <h1 style="font-size:1.5rem;font-weight:900;color:#1e293b">💰 Income Tax Portal</h1>
+    <p style="color:#64748b;font-size:.9rem">FY 2025-26 · Calculate tax, declare investments, download Form 16</p>
+  </div>
+
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('calculator',this)">🧮 Tax Calculator</button>
+    <button class="tab-btn" onclick="switchTab('declaration',this)">📝 My Declaration</button>
+    <button class="tab-btn" onclick="switchTab('form16',this)">📄 Form 16</button>
+    <button class="tab-btn" onclick="switchTab('tds',this)">📊 TDS Summary</button>
+  </div>
+
+  <!-- TAX CALCULATOR -->
+  <div id="tab-calculator" class="tab-panel active">
+    <div class="card">
+      <div class="card-title">⚙️ Choose Tax Regime</div>
+      <div class="regime-toggle">
+        <button class="regime-btn active" onclick="setRegime('new',this)">New Regime</button>
+        <button class="regime-btn" onclick="setRegime('old',this)">Old Regime</button>
+      </div>
+
+      <div class="card-title">💵 Income Details</div>
+      <div class="deduction-grid">
+        <div class="deduction-item"><label>Annual Gross Salary (₹)</label><input type="number" id="c-gross" value="1200000" oninput="calcTax()"></div>
+        <div class="deduction-item"><label>HRA Received (₹)</label><input type="number" id="c-hra_received" value="180000" oninput="calcTax()"></div>
+        <div class="deduction-item"><label>City Type</label>
+          <select id="c-city" oninput="calcTax()" style="width:100%;padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:.87rem;background:#f8fafc">
+            <option value="metro">Metro</option><option value="non_metro">Non-Metro</option>
+          </select>
+        </div>
+        <div class="deduction-item"><label>Rent Paid Annually (₹)</label><input type="number" id="c-rent" value="120000" oninput="calcTax()"></div>
+      </div>
+
+      <div id="old-regime-section">
+        <div class="section-divider">80C Investments (Max ₹1,50,000)</div>
+        <div class="deduction-grid">
+          <div class="deduction-item"><label>PPF (₹)</label><input type="number" id="c-ppf" value="0" oninput="calcTax()"></div>
+          <div class="deduction-item"><label>ELSS Mutual Funds (₹)</label><input type="number" id="c-elss" value="0" oninput="calcTax()"></div>
+          <div class="deduction-item"><label>Life Insurance (₹)</label><input type="number" id="c-lic" value="0" oninput="calcTax()"></div>
+          <div class="deduction-item"><label>Home Loan Principal (₹)</label><input type="number" id="c-hlp" value="0" oninput="calcTax()"></div>
+        </div>
+        <div class="section-divider">Other Deductions</div>
+        <div class="deduction-grid">
+          <div class="deduction-item"><label>80D: Health Insurance Self (₹)</label><input type="number" id="c-health_self" value="0" oninput="calcTax()"><div style="font-size:.72rem;color:#94a3b8;margin-top:3px">Max ₹25,000</div></div>
+          <div class="deduction-item"><label>80D: Health Insurance Parents (₹)</label><input type="number" id="c-health_parents" value="0" oninput="calcTax()"><div style="font-size:.72rem;color:#94a3b8;margin-top:3px">Max ₹50,000 (senior)</div></div>
+          <div class="deduction-item"><label>80E: Education Loan Interest (₹)</label><input type="number" id="c-edu" value="0" oninput="calcTax()"></div>
+          <div class="deduction-item"><label>80CCD: NPS (₹)</label><input type="number" id="c-nps" value="0" oninput="calcTax()"><div style="font-size:.72rem;color:#94a3b8;margin-top:3px">Max ₹50,000 additional</div></div>
+          <div class="deduction-item"><label>24(b): Home Loan Interest (₹)</label><input type="number" id="c-hli" value="0" oninput="calcTax()"><div style="font-size:.72rem;color:#94a3b8;margin-top:3px">Max ₹2,00,000</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div class="tax-result" id="taxResult">
+      <div style="font-size:1.05rem;font-weight:800;margin-bottom:4px">📊 Tax Computation (New Regime)</div>
+      <div style="font-size:.83rem;color:#bfdbfe;margin-bottom:16px" id="resultRegimeLabel">FY 2025-26</div>
+      <div class="tax-result-grid">
+        <div class="result-item"><div class="result-value" id="r-gross">—</div><div class="result-label">Gross Income</div></div>
+        <div class="result-item"><div class="result-value" id="r-deductions">—</div><div class="result-label">Total Deductions</div></div>
+        <div class="result-item"><div class="result-value" id="r-taxable">—</div><div class="result-label">Taxable Income</div></div>
+        <div class="result-item"><div class="result-value" id="r-tax">—</div><div class="result-label">Income Tax</div></div>
+        <div class="result-item"><div class="result-value" id="r-cess">—</div><div class="result-label">4% Health Cess</div></div>
+        <div class="result-item"><div class="result-value" id="r-total">—</div><div class="result-label">Total Tax Liability</div></div>
+        <div class="result-item"><div class="result-value" id="r-monthly">—</div><div class="result-label">Monthly TDS</div></div>
+        <div class="result-item"><div class="result-value" id="r-effective">—</div><div class="result-label">Effective Rate</div></div>
+      </div>
+    </div>
+
+    <!-- Slab Breakdown -->
+    <div class="card">
+      <div class="card-title">📋 Tax Slab Breakdown</div>
+      <table class="slab-table" id="slabTable">
+        <thead><tr><th>Taxable Income Range</th><th>Rate</th><th>Tax on this slab</th></tr></thead>
+        <tbody id="slabBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Regime Comparison -->
+    <div class="card">
+      <div class="card-title">⚖️ Regime Comparison</div>
+      <div class="compare-grid" id="compareGrid">
+        <div style="color:#94a3b8;font-size:.87rem">Calculate above to compare…</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DECLARATION -->
+  <div id="tab-declaration" class="tab-panel">
+    <div class="card">
+      <div class="card-title">📝 Investment Declaration – FY 2025-26</div>
+      <div id="declStatus" style="margin-bottom:16px"></div>
+      <div id="declForm">
+        <div class="section-divider">Tax Regime</div>
+        <div class="regime-toggle" style="max-width:300px">
+          <button class="regime-btn active" onclick="setDeclRegime('new',this)">New Regime</button>
+          <button class="regime-btn" onclick="setDeclRegime('old',this)">Old Regime</button>
+        </div>
+        <div id="decl-80c-section">
+          <div class="section-divider">80C Investments</div>
+          <div class="deduction-grid">
+            <div class="deduction-item"><label>PPF (₹)</label><input type="number" id="d-ppf" value="0" min="0"></div>
+            <div class="deduction-item"><label>ELSS (₹)</label><input type="number" id="d-elss" value="0" min="0"></div>
+            <div class="deduction-item"><label>Life Insurance (₹)</label><input type="number" id="d-life_insurance" value="0" min="0"></div>
+            <div class="deduction-item"><label>NSC (₹)</label><input type="number" id="d-nsc" value="0" min="0"></div>
+            <div class="deduction-item"><label>5-Year FD (₹)</label><input type="number" id="d-fd_5yr" value="0" min="0"></div>
+            <div class="deduction-item"><label>Tuition Fees (₹)</label><input type="number" id="d-tuition_fees" value="0" min="0"></div>
+            <div class="deduction-item"><label>Home Loan Principal (₹)</label><input type="number" id="d-home_loan_principal" value="0" min="0"></div>
+          </div>
+          <div style="font-size:.8rem;color:#2563eb;font-weight:600;margin-top:-8px;margin-bottom:16px">80C limit: ₹1,50,000 total</div>
+
+          <div class="section-divider">Health Insurance – 80D</div>
+          <div class="deduction-grid">
+            <div class="deduction-item"><label>Self & Family (₹)</label><input type="number" id="d-health_self" value="0" min="0"></div>
+            <div class="deduction-item"><label>Parents (₹)</label><input type="number" id="d-health_parents" value="0" min="0"></div>
+          </div>
+
+          <div class="section-divider">Other Deductions</div>
+          <div class="deduction-grid">
+            <div class="deduction-item"><label>80E: Edu Loan Interest (₹)</label><input type="number" id="d-edu_loan_interest" value="0" min="0"></div>
+            <div class="deduction-item"><label>80G: Donations (₹)</label><input type="number" id="d-donations_80g" value="0" min="0"></div>
+            <div class="deduction-item"><label>80CCD NPS (₹)</label><input type="number" id="d-nps_80ccd" value="0" min="0"></div>
+            <div class="deduction-item"><label>24(b) Home Loan Interest (₹)</label><input type="number" id="d-home_loan_interest" value="0" min="0"></div>
+          </div>
+
+          <div class="section-divider">HRA Details</div>
+          <div class="deduction-grid">
+            <div class="deduction-item"><label>Annual Rent Paid (₹)</label><input type="number" id="d-hra_rent_paid" value="0" min="0"></div>
+            <div class="deduction-item"><label>City Type</label>
+              <select id="d-hra_city_type" style="width:100%;padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:.87rem;background:#f8fafc">
+                <option value="metro">Metro</option><option value="non_metro">Non-Metro</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap">
+          <button class="btn-outline" onclick="saveDraft()">💾 Save Draft</button>
+          <button class="btn-primary" onclick="submitDeclaration()">✅ Submit Declaration</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORM 16 -->
+  <div id="tab-form16" class="tab-panel">
+    <div class="card">
+      <div class="card-title">📄 Form 16 – Tax Deduction Certificate</div>
+      <div id="form16List"><div style="color:#94a3b8">Loading…</div></div>
+    </div>
+  </div>
+
+  <!-- TDS SUMMARY -->
+  <div id="tab-tds" class="tab-panel">
+    <div class="card">
+      <div class="card-title">📊 TDS Summary</div>
+      <div id="tdsSummary"><div style="color:#94a3b8">Loading…</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = 'http://localhost:5000/api';
+let token = localStorage.getItem('token');
+if (!token) location.href='login.html';
+document.getElementById('userName').textContent = localStorage.getItem('full_name') || 'Employee';
+let currentRegime = 'new';
+let declRegime = 'new';
+
+function logout(){ localStorage.clear(); location.href='login.html'; }
+function authFetch(url,opts={}){ opts.headers={...(opts.headers||{}),Authorization:'Bearer '+token,'Content-Type':'application/json'}; return fetch(API+url,opts); }
+function fmt(n){ return '₹' + Number(n).toLocaleString('en-IN'); }
+function toast(msg,ok=true){ const t=document.getElementById('toast'); t.textContent=msg; t.style.background=ok?'#16a34a':'#dc2626'; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3000); }
+
+function switchTab(id,btn) {
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+  if (id==='form16') loadForm16();
+  if (id==='tds') loadTDS();
+  if (id==='declaration') loadDeclaration();
+}
+
+function setRegime(r, btn) {
+  currentRegime = r;
+  document.querySelectorAll('.regime-toggle:first-of-type .regime-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('old-regime-section').style.display = r==='old' ? 'block' : 'none';
+  calcTax();
+}
+
+function setDeclRegime(r, btn) {
+  declRegime = r;
+  btn.closest('.regime-toggle').querySelectorAll('.regime-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('decl-80c-section').style.display = r==='old' ? 'block' : 'none';
+}
+
+function getNum(id) { return parseFloat(document.getElementById(id)?.value)||0; }
+
+function calcTaxLocal(gross, regime, deductions={}) {
+  const stdDed = 50000;
+  let totalDed = stdDed;
+  if (regime === 'old') {
+    const ded80c = Math.min((deductions.ppf||0)+(deductions.elss||0)+(deductions.lic||0)+(deductions.hlp||0), 150000);
+    const ded80d = Math.min(deductions.health_self||0, 25000) + Math.min(deductions.health_parents||0, 50000);
+    const ded80e = deductions.edu||0;
+    const nps = Math.min(deductions.nps||0, 50000);
+    const hli = Math.min(deductions.hli||0, 200000);
+    // HRA
+    const hraReceived = deductions.hra_received||0;
+    const basic = gross * 0.4;
+    const hra_max = Math.min(hraReceived, (deductions.city==='metro'?0.5:0.4)*basic, Math.max(0,(deductions.rent||0)-0.1*basic));
+    totalDed += ded80c + ded80d + ded80e + nps + hli + hra_max;
+  }
+  const taxable = Math.max(0, gross - totalDed);
+  let tax = 0;
+  if (regime === 'new') {
+    if (taxable>1500000) tax = 150000+(taxable-1500000)*0.30;
+    else if (taxable>1200000) tax = 90000+(taxable-1200000)*0.20;
+    else if (taxable>900000) tax = 45000+(taxable-900000)*0.15;
+    else if (taxable>600000) tax = 15000+(taxable-600000)*0.10;
+    else if (taxable>300000) tax = (taxable-300000)*0.05;
+    // Rebate 87A for new regime <=700000
+    if (taxable<=700000) tax=0;
+  } else {
+    if (taxable>1000000) tax = 112500+(taxable-1000000)*0.30;
+    else if (taxable>500000) tax = 12500+(taxable-500000)*0.20;
+    else if (taxable>250000) tax = (taxable-250000)*0.05;
+    // Rebate 87A for old regime <=500000
+    if (taxable<=500000) tax=0;
+  }
+  const cess = tax * 0.04;
+  const total = tax + cess;
+  return { gross, totalDed, taxable, tax, cess, total, monthly: total/12, effective: gross>0?((total/gross)*100).toFixed(2):0 };
+}
+
+function calcTax() {
+  const gross = getNum('c-gross');
+  const deductions = {
+    ppf:getNum('c-ppf'), elss:getNum('c-elss'), lic:getNum('c-lic'), hlp:getNum('c-hlp'),
+    health_self:getNum('c-health_self'), health_parents:getNum('c-health_parents'),
+    edu:getNum('c-edu'), nps:getNum('c-nps'), hli:getNum('c-hli'),
+    hra_received:getNum('c-hra_received'), rent:getNum('c-rent'),
+    city:document.getElementById('c-city')?.value||'metro'
+  };
+  const result = calcTaxLocal(gross, currentRegime, deductions);
+  document.getElementById('r-gross').textContent = fmt(result.gross);
+  document.getElementById('r-deductions').textContent = fmt(result.totalDed);
+  document.getElementById('r-taxable').textContent = fmt(result.taxable);
+  document.getElementById('r-tax').textContent = fmt(result.tax);
+  document.getElementById('r-cess').textContent = fmt(result.cess);
+  document.getElementById('r-total').textContent = fmt(result.total);
+  document.getElementById('r-monthly').textContent = fmt(Math.round(result.monthly));
+  document.getElementById('r-effective').textContent = result.effective + '%';
+  document.getElementById('resultRegimeLabel').textContent = (currentRegime==='new'?'New':'Old') + ' Regime · FY 2025-26';
+
+  // Slabs
+  const slabsNew = [
+    [0,300000,0,'₹0'],
+    [300001,600000,5,''],
+    [600001,900000,10,''],
+    [900001,1200000,15,''],
+    [1200001,1500000,20,''],
+    [1500001,Infinity,30,'']
+  ];
+  const slabsOld = [
+    [0,250000,0,'₹0'],
+    [250001,500000,5,''],
+    [500001,1000000,20,''],
+    [1000001,Infinity,30,'']
+  ];
+  const slabs = currentRegime==='new' ? slabsNew : slabsOld;
+  const taxable = result.taxable;
+  document.getElementById('slabBody').innerHTML = slabs.map(([lo,hi,rate])=>{
+    const applicable = Math.max(0, Math.min(taxable,hi===Infinity?taxable:hi) - lo + 1);
+    const tax = applicable > 0 ? applicable * rate/100 : 0;
+    const active = taxable >= lo && taxable > lo-1;
+    return `<tr class="${active&&applicable>0?'active-row':''}">
+      <td>${fmt(lo)} – ${hi===Infinity?'Above':fmt(hi)}</td>
+      <td>${rate}%</td>
+      <td>${tax>0?fmt(Math.round(tax)):'₹0'}</td>
+    </tr>`;
+  }).join('');
+
+  // Compare both regimes
+  const newRes = calcTaxLocal(gross, 'new', deductions);
+  const oldRes = calcTaxLocal(gross, 'old', deductions);
+  const newWins = newRes.total <= oldRes.total;
+  const saving = Math.abs(newRes.total - oldRes.total);
+  document.getElementById('compareGrid').innerHTML = `
+    <div class="compare-card ${newWins?'winner':'loser'}">
+      <div class="compare-title">🆕 New Regime</div>
+      <div class="compare-tax">${fmt(Math.round(newRes.total))}</div>
+      <div style="font-size:.8rem;color:#64748b;margin-top:4px">Effective: ${newRes.effective}%</div>
+      ${newWins?'<div class="win-badge">✅ Better Choice</div>':''}
+    </div>
+    <div class="compare-card ${!newWins?'winner':'loser'}">
+      <div class="compare-title">📜 Old Regime</div>
+      <div class="compare-tax">${fmt(Math.round(oldRes.total))}</div>
+      <div style="font-size:.8rem;color:#64748b;margin-top:4px">Effective: ${oldRes.effective}%</div>
+      ${!newWins?'<div class="win-badge">✅ Better Choice</div>':''}
+    </div>
+    <div style="grid-column:1/-1;text-align:center;font-size:.88rem;color:#16a34a;font-weight:700">
+      💡 ${newWins?'New':'Old'} Regime saves you ${fmt(Math.round(saving))} in taxes
+    </div>`;
+}
+
+// Declaration
+async function loadDeclaration() {
+  try {
+    const r = await authFetch('/tax/declaration/my');
+    const d = await r.json();
+    if (r.ok && d.declaration_id) {
+      document.getElementById('declStatus').innerHTML = `<div style="margin-bottom:12px"><span class="decl-status ${d.status==='draft'?'st-draft':d.status==='submitted'?'st-submitted':'st-approved'}">${d.status.toUpperCase()}</span> <span style="font-size:.82rem;color:#64748b;margin-left:8px">FY ${d.financial_year}</span></div>`;
+      const fields = ['ppf','elss','life_insurance','nsc','fd_5yr','tuition_fees','home_loan_principal','health_self','health_parents','edu_loan_interest','donations_80g','hra_rent_paid','nps_80ccd','home_loan_interest'];
+      fields.forEach(f => { const el=document.getElementById('d-'+f); if(el) el.value=d[f]||0; });
+      if (d.hra_city_type) document.getElementById('d-hra_city_type').value=d.hra_city_type;
+    }
+  } catch(e) {}
+}
+
+function getDeclBody() {
+  return {
+    regime: declRegime,
+    ppf: getNum('d-ppf'), elss: getNum('d-elss'), life_insurance: getNum('d-life_insurance'),
+    nsc: getNum('d-nsc'), fd_5yr: getNum('d-fd_5yr'), tuition_fees: getNum('d-tuition_fees'),
+    home_loan_principal: getNum('d-home_loan_principal'), health_self: getNum('d-health_self'),
+    health_parents: getNum('d-health_parents'), edu_loan_interest: getNum('d-edu_loan_interest'),
+    donations_80g: getNum('d-donations_80g'), hra_rent_paid: getNum('d-hra_rent_paid'),
+    hra_city_type: document.getElementById('d-hra_city_type').value,
+    nps_80ccd: getNum('d-nps_80ccd'), home_loan_interest: getNum('d-home_loan_interest'),
+    financial_year: '2025-26'
+  };
+}
+
+async function saveDraft() {
+  const r = await authFetch('/tax/declaration/draft', { method:'POST', body: JSON.stringify(getDeclBody()) });
+  const d = await r.json();
+  r.ok ? toast('✅ Draft saved') : toast(d.message||'Error',false);
+}
+
+async function submitDeclaration() {
+  if (!confirm('Submit your tax declaration? You may not edit after submission.')) return;
+  const r = await authFetch('/tax/declaration/submit', { method:'POST', body: JSON.stringify(getDeclBody()) });
+  const d = await r.json();
+  r.ok ? (toast('✅ Declaration submitted!'), loadDeclaration()) : toast(d.message||'Error',false);
+}
+
+// Form 16
+async function loadForm16() {
+  const el = document.getElementById('form16List');
+  el.innerHTML = '<div style="color:#94a3b8">Loading…</div>';
+  try {
+    const r = await authFetch('/tax/form16/my');
+    const rows = await r.json();
+    if (!rows.length) { el.innerHTML = '<div style="color:#94a3b8">No Form 16 records found.</div>'; return; }
+    el.innerHTML = rows.map(f=>`
+      <div class="form16-card">
+        <div>
+          <div style="font-weight:800;color:#1e293b">Form 16 – FY ${f.financial_year}</div>
+          <div style="font-size:.8rem;color:#64748b;margin-top:4px">Gross: ${fmt(f.gross_salary)} · TDS: ${fmt(f.tds_deducted)} · Regime: ${f.regime}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:1.1rem;font-weight:800;color:#1e293b">${fmt(f.taxable_income)}</div>
+          <div style="font-size:.75rem;color:#64748b">Taxable Income</div>
+          ${f.pdf_path?`<a href="${f.pdf_path}" target="_blank" style="font-size:.78rem;color:#2563eb;font-weight:700">Download PDF →</a>`:'<span style="font-size:.75rem;color:#94a3b8">PDF pending</span>'}
+        </div>
+      </div>`).join('');
+  } catch(e) { el.innerHTML='<div style="color:#dc2626">Error loading</div>'; }
+}
+
+// TDS Summary
+async function loadTDS() {
+  const el = document.getElementById('tdsSummary');
+  el.innerHTML = '<div style="color:#94a3b8">Loading…</div>';
+  try {
+    const r = await authFetch('/tax/tds-summary');
+    const d = await r.json();
+    if (!r.ok) { el.innerHTML='<div style="color:#94a3b8">No TDS data available yet.</div>'; return; }
+    el.innerHTML = `
+      <div class="tax-result-grid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr));display:grid;gap:14px;margin-bottom:16px">
+        <div class="result-item" style="background:#dbeafe;border-radius:12px;padding:14px;text-align:center">
+          <div style="font-size:1.3rem;font-weight:900;color:#1d4ed8">${fmt(d.total_gross||0)}</div>
+          <div style="font-size:.75rem;color:#1d4ed8;margin-top:4px">Gross Salary YTD</div>
+        </div>
+        <div class="result-item" style="background:#dcfce7;border-radius:12px;padding:14px;text-align:center">
+          <div style="font-size:1.3rem;font-weight:900;color:#15803d">${fmt(d.total_net||0)}</div>
+          <div style="font-size:.75rem;color:#15803d;margin-top:4px">Net Salary YTD</div>
+        </div>
+        <div class="result-item" style="background:#fee2e2;border-radius:12px;padding:14px;text-align:center">
+          <div style="font-size:1.3rem;font-weight:900;color:#991b1b">${fmt(d.total_tds||0)}</div>
+          <div style="font-size:.75rem;color:#991b1b;margin-top:4px">Total TDS Deducted</div>
+        </div>
+        <div class="result-item" style="background:#fef9c3;border-radius:12px;padding:14px;text-align:center">
+          <div style="font-size:1.3rem;font-weight:900;color:#854d0e">${fmt(d.total_pf||0)}</div>
+          <div style="font-size:.75rem;color:#854d0e;margin-top:4px">PF Deducted</div>
+        </div>
+      </div>
+      <div style="font-size:.82rem;color:#64748b">Monthly breakdown available after HR processes payroll.</div>`;
+  } catch(e) { el.innerHTML='<div style="color:#dc2626">Error loading TDS data</div>'; }
+}
+
+// Init
+document.getElementById('old-regime-section').style.display = 'none';
+calcTax();
+</script>
+</body>
+</html>

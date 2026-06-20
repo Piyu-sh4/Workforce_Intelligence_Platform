@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Banking Details – Workforce Intelligence</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.07);padding:24px;margin-bottom:20px;color:#1e293b}
+.card h3{font-size:.95rem;font-weight:800;margin-bottom:16px;color:#1e293b}
+.bank-hero{background:linear-gradient(135deg,#1e3a8a,#0891b2);border-radius:16px;padding:24px;color:#fff;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px}
+.bank-icon{font-size:3rem}
+.bank-name{font-size:1.1rem;font-weight:900;margin-bottom:4px}
+.bank-num{font-size:1.3rem;font-weight:900;letter-spacing:3px;font-family:monospace}
+.bank-meta{font-size:.8rem;color:#bfdbfe;margin-top:6px}
+.verified-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(34,197,94,.2);border:1px solid rgba(34,197,94,.4);color:#86efac;padding:5px 12px;border-radius:999px;font-size:.78rem;font-weight:700}
+.unverified-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(251,191,36,.2);border:1px solid rgba(251,191,36,.4);color:#fde68a;padding:5px 12px;border-radius:999px;font-size:.78rem;font-weight:700}
+.section-label{font-size:.75rem;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:1.2px;margin:20px 0 10px;padding-bottom:6px;border-bottom:1px solid #f1f5f9}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.form-group label{font-size:.82rem;font-weight:600;color:#475569;display:block;margin-bottom:5px}
+.sim-input,.sim-select{width:100%;padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:.87rem;background:#f8fafc;font-family:inherit;color:#1e293b;transition:border .2s}
+.sim-input:focus,.sim-select:focus{outline:none;border-color:#0891b2;background:#fff}
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f1f5f9;font-size:.85rem}
+.info-row:last-child{border:none}
+.info-label{color:#64748b;font-weight:600}
+.info-value{color:#1e293b;font-weight:700;font-family:monospace}
+.btn-primary{background:#0891b2;color:#fff;border:none;padding:10px 24px;border-radius:10px;font-size:.87rem;font-weight:700;cursor:pointer}
+.btn-primary:hover{background:#0e7490}
+.btn-sm{padding:6px 14px;font-size:.78rem;border-radius:8px}
+.btn-outline{border:1.5px solid #0891b2;color:#0891b2;background:#fff;padding:10px 20px;border-radius:10px;font-size:.87rem;font-weight:700;cursor:pointer}
+.security-box{background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1.5px solid #86efac;border-radius:12px;padding:16px;margin-bottom:16px;display:flex;gap:12px;align-items:flex-start}
+.security-icon{font-size:1.5rem;flex-shrink:0}
+.security-text{font-size:.82rem;color:#15803d;font-weight:600;line-height:1.6}
+.ifsc-result{background:#f0f9ff;border:1.5px solid #7dd3fc;border-radius:10px;padding:14px;margin-top:10px;font-size:.82rem;display:none}
+.ifsc-result.show{display:block}
+.tab-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;background:#f1f5f9;padding:8px;border-radius:14px}
+.tab-btn{padding:8px 18px;border:none;border-radius:10px;cursor:pointer;font-size:.85rem;font-weight:600;background:transparent;color:#64748b;transition:all .2s}
+.tab-btn.active{background:#fff;color:#0891b2;box-shadow:0 2px 8px rgba(8,145,178,.15)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+.unverified-card{border:1.5px solid #fed7aa;border-radius:12px;padding:16px;margin-bottom:10px;background:#fff7ed;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.toast{position:fixed;bottom:24px;right:24px;background:#1e293b;color:#fff;padding:12px 22px;border-radius:12px;font-size:.87rem;font-weight:600;z-index:9999;transform:translateY(80px);opacity:0;transition:all .3s}
+.toast.show{transform:translateY(0);opacity:1}
+@media(max-width:600px){.form-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-brand">⚡ Workforce Intelligence</div>
+  <div class="nav-info">
+    <a href="employee-dashboard.html" class="btn btn-sm btn-outline">← Dashboard</a>
+    <span id="userName" class="nav-user"></span>
+    <button onclick="logout()" class="btn btn-sm btn-outline">Logout</button>
+  </div>
+</nav>
+
+<div style="max-width:900px;margin:0 auto;padding:24px">
+  <div style="margin-bottom:20px">
+    <h1 style="font-size:1.5rem;font-weight:900;color:#1e293b">🏦 Banking Details</h1>
+    <p style="color:#64748b;font-size:.9rem">Salary account · UPI · PF · ESI — secured and encrypted</p>
+  </div>
+
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('view',this)">🏦 My Banking</button>
+    <button class="tab-btn" onclick="switchTab('edit',this)">✏️ Update Details</button>
+    <button class="tab-btn" onclick="switchTab('ifsc',this)">🔍 IFSC Lookup</button>
+    <button class="tab-btn" id="adminTab" style="display:none" onclick="switchTab('admin',this)">🔧 Pending Verifications</button>
+  </div>
+
+  <!-- VIEW -->
+  <div id="tab-view" class="tab-panel active">
+    <div class="security-box">
+      <div class="security-icon">🔒</div>
+      <div class="security-text">
+        Your banking details are encrypted and only partially visible for security. Full account numbers are never displayed.<br>
+        Only HR and Admin can verify your details — they cannot see the full account number either.
+      </div>
+    </div>
+    <div id="bankHero" style="display:none"><!-- filled by JS --></div>
+    <div id="bankDetails" class="card"><div style="color:#94a3b8">Loading your banking details…</div></div>
+  </div>
+
+  <!-- EDIT -->
+  <div id="tab-edit" class="tab-panel">
+    <div class="card">
+      <h3>🏦 Salary Account Details</h3>
+      <div class="form-row">
+        <div class="form-group"><label>Bank Name *</label><input class="sim-input" id="b-bank" placeholder="e.g. State Bank of India"></div>
+        <div class="form-group"><label>Account Type</label>
+          <select class="sim-select" id="b-type">
+            <option value="salary">Salary Account</option>
+            <option value="savings">Savings Account</option>
+            <option value="current">Current Account</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Account Number *</label><input class="sim-input" id="b-accnum" type="password" placeholder="Enter account number" autocomplete="off"></div>
+        <div class="form-group"><label>Confirm Account Number *</label><input class="sim-input" id="b-accconf" type="password" placeholder="Re-enter account number" autocomplete="off"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>IFSC Code *</label>
+          <div style="display:flex;gap:8px">
+            <input class="sim-input" id="b-ifsc" placeholder="e.g. SBIN0001234" style="flex:1" oninput="this.value=this.value.toUpperCase()">
+            <button class="btn-primary btn-sm" onclick="quickIFSC()">Look up</button>
+          </div>
+        </div>
+        <div class="form-group"><label>Branch Name</label><input class="sim-input" id="b-branch" placeholder="Auto-filled on IFSC lookup"></div>
+      </div>
+      <div class="form-group" style="margin-bottom:4px"><label>Account Holder Name *</label><input class="sim-input" id="b-holder" placeholder="As printed on cheque book"></div>
+
+      <div class="section-label">UPI & Digital Payments</div>
+      <div class="form-row">
+        <div class="form-group"><label>UPI ID</label><input class="sim-input" id="b-upi" placeholder="name@upi or phone@bank"></div>
+      </div>
+
+      <div class="section-label">PF & ESI Details</div>
+      <div class="form-row">
+        <div class="form-group"><label>PF Account Number</label><input class="sim-input" id="b-pf" placeholder="KN/BNG/XXXXX/XXX"></div>
+        <div class="form-group"><label>UAN (Universal Account Number)</label><input class="sim-input" id="b-uan" placeholder="12-digit UAN"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>ESI Number</label><input class="sim-input" id="b-esi" placeholder="17-digit ESI number"></div>
+      </div>
+
+      <div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:12px;font-size:.8rem;color:#92400e;margin-bottom:20px">
+        ⚠️ After saving, your details will be flagged for <strong>HR verification</strong> before being used for salary processing.
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn-primary" onclick="saveBanking()">🔒 Save Securely</button>
+        <button class="btn-outline" onclick="loadBankingView()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- IFSC LOOKUP -->
+  <div id="tab-ifsc" class="tab-panel">
+    <div class="card">
+      <h3>🔍 IFSC Code Lookup</h3>
+      <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+        <input class="sim-input" id="ifsc-q" placeholder="Enter IFSC code e.g. SBIN0001234" style="max-width:320px;flex:1" oninput="this.value=this.value.toUpperCase()">
+        <button class="btn-primary" onclick="lookupIFSC()">🔍 Search</button>
+      </div>
+      <div id="ifscResult" class="ifsc-result"></div>
+    </div>
+  </div>
+
+  <!-- ADMIN -->
+  <div id="tab-admin" class="tab-panel">
+    <div class="card">
+      <h3>🔧 Pending Banking Verifications</h3>
+      <div id="pendingList"><div style="color:#94a3b8">Loading…</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API='http://localhost:5000/api';
+let token=localStorage.getItem('token');
+let role=parseInt(localStorage.getItem('role_id')||'2');
+if(!token)location.href='login.html';
+document.getElementById('userName').textContent=localStorage.getItem('full_name')||'User';
+if([1,4].includes(role))document.getElementById('adminTab').style.display='';
+
+function logout(){localStorage.clear();location.href='login.html';}
+function authFetch(url,opts={}){opts.headers={...(opts.headers||{}),Authorization:'Bearer '+token,'Content-Type':'application/json'};return fetch(API+url,opts);}
+function toast(msg,ok=true){const t=document.getElementById('toast');t.textContent=msg;t.style.background=ok?'#16a34a':'#dc2626';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+
+function switchTab(id,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');btn.classList.add('active');
+  if(id==='view')loadBankingView();
+  if(id==='edit')prefillEdit();
+  if(id==='admin')loadPending();
+}
+
+let bankData=null;
+async function loadBankingView(){
+  const heroEl=document.getElementById('bankHero');
+  const detEl=document.getElementById('bankDetails');
+  try{
+    const r=await authFetch('/banking/my');
+    bankData=await r.json();
+    if(!bankData){
+      detEl.innerHTML='<div style="text-align:center;padding:32px;color:#94a3b8">No banking details saved yet.<br><br><button class="btn-primary" onclick="document.querySelectorAll(\'.tab-btn\')[1].click()">➕ Add Banking Details</button></div>';
+      heroEl.style.display='none';return;
+    }
+    heroEl.style.display='block';
+    heroEl.innerHTML=`<div class="bank-hero">
+      <div><div class="bank-name">🏦 ${bankData.bank_name||'Bank'}</div>
+      <div class="bank-num">${bankData.account_number_display||'XX••••••XX'}</div>
+      <div class="bank-meta">${bankData.account_type?.toUpperCase()||'SALARY'} · ${bankData.branch_name||''} · IFSC: ${bankData.ifsc_code||'–'}</div></div>
+      <div>${bankData.is_verified?'<span class="verified-badge">✅ HR Verified</span>':'<span class="unverified-badge">⏳ Awaiting Verification</span>'}</div>
+    </div>`;
+    detEl.innerHTML=`<h3>Account Information</h3>
+      <div class="info-row"><span class="info-label">Account Holder</span><span class="info-value">${bankData.account_holder||'–'}</span></div>
+      <div class="info-row"><span class="info-label">Account Number</span><span class="info-value">${bankData.account_number_display||'–'}</span></div>
+      <div class="info-row"><span class="info-label">IFSC Code</span><span class="info-value">${bankData.ifsc_code||'–'}</span></div>
+      <div class="info-row"><span class="info-label">Bank</span><span class="info-value">${bankData.bank_name||'–'}</span></div>
+      <div class="info-row"><span class="info-label">Branch</span><span class="info-value">${bankData.branch_name||'–'}</span></div>
+      <div class="info-row"><span class="info-label">Account Type</span><span class="info-value">${bankData.account_type?.toUpperCase()||'–'}</span></div>
+      ${bankData.upi_id?`<div class="info-row"><span class="info-label">UPI ID</span><span class="info-value">${bankData.upi_id}</span></div>`:''}
+      ${bankData.pf_account_number?`<div class="info-row"><span class="info-label">PF Account</span><span class="info-value">${bankData.pf_account_number}</span></div>`:''}
+      ${bankData.pf_uan?`<div class="info-row"><span class="info-label">UAN</span><span class="info-value">${bankData.pf_uan}</span></div>`:''}
+      ${bankData.esi_number?`<div class="info-row"><span class="info-label">ESI Number</span><span class="info-value">${bankData.esi_number}</span></div>`:''}
+      <div style="margin-top:14px"><button class="btn-primary btn-sm" onclick="document.querySelectorAll('.tab-btn')[1].click()">✏️ Update Details</button></div>`;
+  }catch(e){detEl.innerHTML='<div style="color:#dc2626">Error loading banking details</div>';}
+}
+
+function prefillEdit(){
+  if(!bankData)return;
+  document.getElementById('b-bank').value=bankData.bank_name||'';
+  document.getElementById('b-type').value=bankData.account_type||'salary';
+  document.getElementById('b-ifsc').value=bankData.ifsc_code||'';
+  document.getElementById('b-branch').value=bankData.branch_name||'';
+  document.getElementById('b-holder').value=bankData.account_holder||'';
+  document.getElementById('b-upi').value=bankData.upi_id||'';
+  document.getElementById('b-pf').value=bankData.pf_account_number||'';
+  document.getElementById('b-uan').value=bankData.pf_uan||'';
+  document.getElementById('b-esi').value=bankData.esi_number||'';
+}
+
+async function saveBanking(){
+  const acc=document.getElementById('b-accnum').value;
+  const conf=document.getElementById('b-accconf').value;
+  if(acc&&acc!==conf)return toast('Account numbers do not match',false);
+  const body={bank_name:document.getElementById('b-bank').value,account_type:document.getElementById('b-type').value,ifsc_code:document.getElementById('b-ifsc').value,branch_name:document.getElementById('b-branch').value,account_holder:document.getElementById('b-holder').value,upi_id:document.getElementById('b-upi').value,pf_account_number:document.getElementById('b-pf').value,pf_uan:document.getElementById('b-uan').value,esi_number:document.getElementById('b-esi').value};
+  if(acc)body.account_number=acc;
+  if(!body.bank_name||!body.ifsc_code)return toast('Bank name and IFSC are required',false);
+  const r=await authFetch('/banking/my',{method:'POST',body:JSON.stringify(body)});
+  const d=await r.json();
+  if(r.ok){toast('✅ Banking details saved securely');document.getElementById('b-accnum').value='';document.getElementById('b-accconf').value='';loadBankingView();}
+  else toast(d.message||'Error',false);
+}
+
+async function quickIFSC(){
+  const ifsc=document.getElementById('b-ifsc').value.trim();
+  if(ifsc.length<11)return;
+  try{const r=await authFetch(`/banking/ifsc/${ifsc}`);const d=await r.json();if(d.BANK)document.getElementById('b-branch').value=d.BRANCH+', '+d.CITY;}catch(e){}
+}
+
+async function lookupIFSC(){
+  const ifsc=document.getElementById('ifsc-q').value.trim();
+  if(!ifsc)return toast('Enter an IFSC code',false);
+  const el=document.getElementById('ifscResult');
+  el.innerHTML='<div style="color:#94a3b8">Looking up…</div>';el.classList.add('show');
+  try{const r=await authFetch(`/banking/ifsc/${ifsc}`);const d=await r.json();
+  el.innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <div><b style="font-size:.72rem;color:#94a3b8">BANK</b><div style="font-weight:700;color:#1e293b">${d.BANK}</div></div>
+    <div><b style="font-size:.72rem;color:#94a3b8">IFSC</b><div style="font-weight:700;color:#2563eb">${d.IFSC}</div></div>
+    <div><b style="font-size:.72rem;color:#94a3b8">BRANCH</b><div style="font-weight:700;color:#1e293b">${d.BRANCH}</div></div>
+    <div><b style="font-size:.72rem;color:#94a3b8">CITY</b><div style="font-weight:700;color:#1e293b">${d.CITY}, ${d.STATE}</div></div>
+    <div style="grid-column:1/-1"><b style="font-size:.72rem;color:#94a3b8">ADDRESS</b><div style="font-size:.8rem;color:#64748b">${d.ADDRESS}</div></div>
+    <div><b style="font-size:.72rem;color:#94a3b8">MICR</b><div style="font-size:.8rem;color:#64748b">${d.MICR}</div></div>
+    <div><b style="font-size:.72rem;color:#94a3b8">CONTACT</b><div style="font-size:.8rem;color:#64748b">${d.CONTACT||'–'}</div></div>
+  </div>
+  <div style="font-size:.72rem;color:#94a3b8;margin-top:8px">⚠️ ${d.NOTE||''}</div>`;}
+  catch(e){el.innerHTML='<div style="color:#dc2626">Lookup failed</div>';}
+}
+
+async function loadPending(){
+  const el=document.getElementById('pendingList');
+  try{const r=await authFetch('/banking/unverified');const rows=await r.json();
+  if(!rows.length){el.innerHTML='<div style="color:#94a3b8">No pending verifications.</div>';return;}
+  el.innerHTML=rows.map(b=>`<div class="unverified-card">
+    <div><div style="font-weight:800;color:#1e293b">${b.full_name}</div>
+    <div style="font-size:.76rem;color:#64748b;margin-top:2px">${b.bank_name} · IFSC: ${b.ifsc_code} · Account: ${b.account_number_display}</div>
+    <div style="font-size:.74rem;color:#94a3b8">Submitted: ${new Date(b.updated_at).toLocaleDateString()}</div></div>
+    <button class="btn-primary btn-sm" onclick="verify(${b.user_id})">✅ Verify</button>
+  </div>`).join('');}
+  catch(e){el.innerHTML='<div style="color:#dc2626">Error</div>';}
+}
+
+async function verify(userId){
+  const r=await authFetch(`/banking/verify/${userId}`,{method:'PATCH'});
+  const d=await r.json();r.ok?(toast('✅ Banking verified'),loadPending()):toast(d.message||'Error',false);
+}
+
+loadBankingView();
+</script>
+</body>
+</html>

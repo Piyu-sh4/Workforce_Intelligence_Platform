@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Employee Benefits – Workforce Intelligence</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+.tab-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;background:#f1f5f9;padding:8px;border-radius:14px}
+.tab-btn{padding:8px 18px;border:none;border-radius:10px;cursor:pointer;font-size:.85rem;font-weight:600;background:transparent;color:#64748b;transition:all .2s}
+.tab-btn.active{background:#fff;color:#16a34a;box-shadow:0 2px 8px rgba(22,163,74,.15)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.07);padding:24px;margin-bottom:20px;color:#1e293b}
+.card h3{font-size:.95rem;font-weight:800;margin-bottom:16px;color:#1e293b}
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-bottom:20px}
+.sum-card{border-radius:12px;padding:18px;text-align:center}
+.sum-val{font-size:1.6rem;font-weight:900}
+.sum-lbl{font-size:.75rem;font-weight:700;margin-top:4px}
+.plan-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.plan-card{border:2px solid #e2e8f0;border-radius:14px;padding:20px;background:#f8fafc;transition:all .2s}
+.plan-card:hover{border-color:#16a34a;box-shadow:0 4px 16px rgba(22,163,74,.12)}
+.plan-card.enrolled{border-color:#16a34a;background:#f0fdf4}
+.plan-icon{font-size:2.2rem;margin-bottom:10px}
+.plan-name{font-weight:800;font-size:.95rem;color:#1e293b;margin-bottom:4px}
+.plan-provider{font-size:.76rem;color:#64748b;margin-bottom:10px}
+.plan-cover{font-size:1.2rem;font-weight:900;color:#2563eb;margin-bottom:6px}
+.plan-premium-row{display:flex;justify-content:space-between;font-size:.76rem;color:#64748b;margin-bottom:4px}
+.plan-premium-row span:last-child{font-weight:700;color:#1e293b}
+.plan-tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.7rem;font-weight:700;margin-bottom:12px}
+.pt-health{background:#dbeafe;color:#1d4ed8}
+.pt-life{background:#ede9fe;color:#6d28d9}
+.pt-dental{background:#fef9c3;color:#854d0e}
+.pt-maternity{background:#fce7f3;color:#9d174d}
+.pt-accidental{background:#fee2e2;color:#991b1b}
+.pt-family{background:#dcfce7;color:#15803d}
+.benefit-card{border:1.5px solid #e2e8f0;border-radius:12px;padding:16px;margin-bottom:10px;display:flex;gap:16px;align-items:flex-start;background:#fff}
+.benefit-card.active-ben{border-color:#16a34a;background:#f0fdf4}
+.benefit-card.expired-ben{border-color:#fca5a5;background:#fff5f5;opacity:.75}
+.ben-icon{font-size:2rem;flex-shrink:0}
+.ben-name{font-weight:800;font-size:.9rem;color:#1e293b}
+.ben-meta{font-size:.76rem;color:#64748b;margin-top:3px;line-height:1.7}
+.status-pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.72rem;font-weight:700}
+.st-active{background:#dcfce7;color:#15803d}
+.st-pending{background:#fef9c3;color:#854d0e}
+.st-expired{background:#fee2e2;color:#991b1b}
+.st-cancelled{background:#f1f5f9;color:#475569}
+.dep-card{border:1.5px solid #e2e8f0;border-radius:10px;padding:14px;display:flex;align-items:center;gap:14px;margin-bottom:8px;background:#f8fafc}
+.dep-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-size:1rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.dep-name{font-weight:700;font-size:.88rem;color:#1e293b}
+.dep-meta{font-size:.75rem;color:#64748b;margin-top:2px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.form-group label{font-size:.82rem;font-weight:600;color:#475569;display:block;margin-bottom:5px}
+.sim-input,.sim-select{width:100%;padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:.87rem;background:#f8fafc;font-family:inherit;color:#1e293b}
+.sim-input:focus,.sim-select:focus{outline:none;border-color:#16a34a;background:#fff}
+.btn-primary{background:#16a34a;color:#fff;border:none;padding:10px 24px;border-radius:10px;font-size:.87rem;font-weight:700;cursor:pointer}
+.btn-outline{border:1.5px solid #16a34a;color:#16a34a;background:#fff;padding:10px 20px;border-radius:10px;font-size:.87rem;font-weight:700;cursor:pointer}
+.btn-sm{padding:6px 14px;font-size:.78rem;border-radius:8px}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal-box{background:#fff;border-radius:18px;padding:28px;width:min(500px,95vw);max-height:90vh;overflow-y:auto}
+.modal-title{font-size:1.05rem;font-weight:800;margin-bottom:18px;color:#1e293b}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+.btn-cancel{padding:9px 20px;border:1.5px solid #e2e8f0;border-radius:8px;background:#fff;cursor:pointer;font-size:.85rem;font-weight:600}
+.toast{position:fixed;bottom:24px;right:24px;background:#1e293b;color:#fff;padding:12px 22px;border-radius:12px;font-size:.87rem;font-weight:600;z-index:9999;transform:translateY(80px);opacity:0;transition:all .3s}
+.toast.show{transform:translateY(0);opacity:1}
+@media(max-width:600px){.form-row{grid-template-columns:1fr}.plan-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-brand">⚡ Workforce Intelligence</div>
+  <div class="nav-info">
+    <a href="employee-dashboard.html" class="btn btn-sm btn-outline">← Dashboard</a>
+    <span id="userName" class="nav-user"></span>
+    <button onclick="logout()" class="btn btn-sm btn-outline">Logout</button>
+  </div>
+</nav>
+
+<div style="max-width:1000px;margin:0 auto;padding:24px">
+  <div style="margin-bottom:20px">
+    <h1 style="font-size:1.5rem;font-weight:900;color:#1e293b">🏥 Employee Benefits</h1>
+    <p style="color:#64748b;font-size:.9rem">Health · Life · Dental · Maternity · Accidental insurance & wellness benefits</p>
+  </div>
+
+  <!-- Summary row -->
+  <div class="summary-grid" id="summaryGrid">
+    <div class="sum-card" style="background:#dbeafe"><div class="sum-val" style="color:#1d4ed8" id="s-plans">–</div><div class="sum-lbl" style="color:#1d4ed8">Active Plans</div></div>
+    <div class="sum-card" style="background:#dcfce7"><div class="sum-val" style="color:#15803d" id="s-cover">–</div><div class="sum-lbl" style="color:#15803d">Total Coverage</div></div>
+    <div class="sum-card" style="background:#fef9c3"><div class="sum-val" style="color:#854d0e" id="s-deps">–</div><div class="sum-lbl" style="color:#854d0e">Dependents</div></div>
+    <div class="sum-card" style="background:#fee2e2"><div class="sum-val" style="color:#991b1b" id="s-emp-prem">–</div><div class="sum-lbl" style="color:#991b1b">Your Premium/mo</div></div>
+    <div class="sum-card" style="background:#f0fdf4"><div class="sum-val" style="color:#15803d" id="s-co-prem">–</div><div class="sum-lbl" style="color:#15803d">Company Pays/mo</div></div>
+  </div>
+
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('plans',this)">📋 Available Plans</button>
+    <button class="tab-btn" onclick="switchTab('my',this)">✅ My Benefits</button>
+    <button class="tab-btn" onclick="switchTab('dependents',this)">👨‍👩‍👧 Dependents</button>
+    <button class="tab-btn" id="adminTab" style="display:none" onclick="switchTab('admin',this)">🔧 Manage Plans</button>
+  </div>
+
+  <!-- PLANS -->
+  <div id="tab-plans" class="tab-panel active">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+      <button class="btn-primary btn-sm" onclick="filterPlans('')">All</button>
+      <button class="btn-outline btn-sm" onclick="filterPlans('health')">🏥 Health</button>
+      <button class="btn-outline btn-sm" onclick="filterPlans('life')">💜 Life</button>
+      <button class="btn-outline btn-sm" onclick="filterPlans('dental')">🦷 Dental</button>
+      <button class="btn-outline btn-sm" onclick="filterPlans('maternity')">👶 Maternity</button>
+      <button class="btn-outline btn-sm" onclick="filterPlans('accidental')">🛡️ Accidental</button>
+      <button class="btn-outline btn-sm" onclick="filterPlans('family')">👨‍👩‍👧 Family</button>
+    </div>
+    <div class="plan-grid" id="planGrid"><div style="color:#94a3b8">Loading plans…</div></div>
+  </div>
+
+  <!-- MY BENEFITS -->
+  <div id="tab-my" class="tab-panel">
+    <div id="myBenefitsList"><div style="color:#94a3b8">Loading…</div></div>
+  </div>
+
+  <!-- DEPENDENTS -->
+  <div id="tab-dependents" class="tab-panel">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <h3 style="margin:0">👨‍👩‍👧 My Dependents</h3>
+        <button class="btn-primary btn-sm" onclick="openDepModal()">+ Add Dependent</button>
+      </div>
+      <div id="depList"><div style="color:#94a3b8">Loading…</div></div>
+    </div>
+  </div>
+
+  <!-- ADMIN -->
+  <div id="tab-admin" class="tab-panel">
+    <div class="card">
+      <h3>➕ Add Insurance Plan</h3>
+      <div class="form-row">
+        <div class="form-group"><label>Plan Name *</label><input class="sim-input" id="np-name" placeholder="e.g. Group Health Gold"></div>
+        <div class="form-group"><label>Type *</label>
+          <select class="sim-select" id="np-type">
+            <option value="health">Health</option><option value="life">Life</option>
+            <option value="dental">Dental</option><option value="maternity">Maternity</option>
+            <option value="accidental">Accidental</option><option value="family">Family</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Provider</label><input class="sim-input" id="np-provider" placeholder="e.g. Star Health"></div>
+        <div class="form-group"><label>Coverage Amount (₹)</label><input class="sim-input" id="np-cover" type="number" placeholder="500000"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Employee Premium/mo (₹)</label><input class="sim-input" id="np-emp" type="number" placeholder="500"></div>
+        <div class="form-group"><label>Company Contribution/mo (₹)</label><input class="sim-input" id="np-co" type="number" placeholder="2000"></div>
+      </div>
+      <button class="btn-primary" onclick="addPlan()">💾 Save Plan</button>
+    </div>
+    <div class="card">
+      <h3>📊 All Employee Enrollments</h3>
+      <div id="allBenefits"><div style="color:#94a3b8">Loading…</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Enroll Modal -->
+<div class="modal-overlay" id="enrollModal">
+  <div class="modal-box">
+    <div class="modal-title" id="enrollTitle">Enroll in Plan</div>
+    <input type="hidden" id="enroll-planId">
+    <div class="form-row">
+      <div class="form-group"><label>Nominee Name</label><input class="sim-input" id="enroll-nominee" placeholder="Full name"></div>
+      <div class="form-group"><label>Relation to Nominee</label>
+        <select class="sim-select" id="enroll-relation">
+          <option value="spouse">Spouse</option><option value="parent">Parent</option>
+          <option value="child">Child</option><option value="sibling">Sibling</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:14px"><label>Policy Number (if known)</label><input class="sim-input" id="enroll-policy" placeholder="Optional"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Enrollment Date</label><input class="sim-input" id="enroll-start" type="date"></div>
+      <div class="form-group"><label>Expiry Date</label><input class="sim-input" id="enroll-expiry" type="date"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeEnrollModal()">Cancel</button>
+      <button class="btn-primary" onclick="enrollInPlan()">✅ Enroll Now</button>
+    </div>
+  </div>
+</div>
+
+<!-- Dependent Modal -->
+<div class="modal-overlay" id="depModal">
+  <div class="modal-box">
+    <div class="modal-title">Add Dependent</div>
+    <div class="form-group" style="margin-bottom:12px"><label>Full Name *</label><input class="sim-input" id="dep-name" placeholder="Dependent's name"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Relation *</label>
+        <select class="sim-select" id="dep-rel">
+          <option value="spouse">Spouse</option><option value="child">Child</option>
+          <option value="parent">Parent</option><option value="sibling">Sibling</option><option value="other">Other</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Date of Birth</label><input class="sim-input" id="dep-dob" type="date"></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;padding:12px;background:#f8fafc;border-radius:8px">
+      <input type="checkbox" id="dep-covered" style="width:16px;height:16px;accent-color:#16a34a">
+      <label for="dep-covered" style="font-size:.85rem;font-weight:600;color:#1e293b;cursor:pointer">Include in insurance coverage</label>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeDepModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveDependent()">Save Dependent</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API='http://localhost:5000/api';
+let token=localStorage.getItem('token');
+let role=parseInt(localStorage.getItem('role_id')||'2');
+if(!token)location.href='login.html';
+document.getElementById('userName').textContent=localStorage.getItem('full_name')||'User';
+if([1,4].includes(role))document.getElementById('adminTab').style.display='';
+
+function logout(){localStorage.clear();location.href='login.html';}
+function authFetch(url,opts={}){opts.headers={...(opts.headers||{}),Authorization:'Bearer '+token,'Content-Type':'application/json'};return fetch(API+url,opts);}
+function toast(msg,ok=true){const t=document.getElementById('toast');t.textContent=msg;t.style.background=ok?'#16a34a':'#dc2626';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+function fmt(n){return '₹'+Number(n).toLocaleString('en-IN');}
+
+function switchTab(id,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');btn.classList.add('active');
+  if(id==='my')loadMyBenefits();
+  if(id==='dependents')loadDependents();
+  if(id==='admin')loadAllBenefits();
+}
+
+async function loadSummary(){
+  try{
+    const r=await authFetch('/benefits/summary');const d=await r.json();
+    document.getElementById('s-plans').textContent=d.active_plans||0;
+    document.getElementById('s-cover').textContent=d.total_coverage>0?'₹'+Number(d.total_coverage/100000).toFixed(1)+'L':'₹0';
+    document.getElementById('s-deps').textContent=d.dependents||0;
+    document.getElementById('s-emp-prem').textContent=fmt(d.employee_premium||0);
+    document.getElementById('s-co-prem').textContent=fmt(d.company_contribution||0);
+  }catch(e){}
+}
+
+const typeIcons={health:'🏥',life:'💜',dental:'🦷',vision:'👁️',maternity:'👶',accidental:'🛡️',family:'👨‍👩‍👧'};
+const typeCls={health:'pt-health',life:'pt-life',dental:'pt-dental',maternity:'pt-maternity',accidental:'pt-accidental',family:'pt-family'};
+let allPlans=[];
+
+async function filterPlans(type){
+  const el=document.getElementById('planGrid');
+  try{
+    const url=type?`/benefits/plans?type=${type}`:'/benefits/plans';
+    const r=await authFetch(url);allPlans=await r.json();
+    renderPlans(allPlans);
+  }catch(e){el.innerHTML='<div style="color:#dc2626">Error</div>';}
+}
+
+function renderPlans(plans){
+  const el=document.getElementById('planGrid');
+  if(!plans.length){el.innerHTML='<div style="color:#94a3b8">No plans available.</div>';return;}
+  el.innerHTML=plans.map(p=>`
+    <div class="plan-card">
+      <div class="plan-icon">${typeIcons[p.plan_type]||'📋'}</div>
+      <span class="plan-tag ${typeCls[p.plan_type]||'pt-health'}">${p.plan_type.toUpperCase()}</span>
+      <div class="plan-name">${p.plan_name}</div>
+      <div class="plan-provider">${p.provider||'–'}</div>
+      <div class="plan-cover">${fmt(p.coverage_amount)} coverage</div>
+      <div class="plan-premium-row"><span>Your Premium</span><span>${fmt(p.employee_share)}/mo</span></div>
+      <div class="plan-premium-row"><span>Company Pays</span><span style="color:#16a34a">${fmt(p.company_share)}/mo</span></div>
+      <div class="plan-premium-row"><span>Total Premium</span><span>${fmt(p.premium_monthly)}/mo</span></div>
+      ${p.description?`<div style="font-size:.74rem;color:#64748b;margin:10px 0;line-height:1.5">${p.description}</div>`:''}
+      <button class="btn-primary" style="width:100%;margin-top:10px" onclick="openEnrollModal(${p.plan_id},'${p.plan_name.replace(/'/g,"\\'")}')">✅ Enroll in This Plan</button>
+    </div>`).join('');
+}
+
+async function loadMyBenefits(){
+  const el=document.getElementById('myBenefitsList');
+  try{
+    const r=await authFetch('/benefits/my');const rows=await r.json();
+    if(!rows.length){el.innerHTML='<div style="background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.07);padding:32px;text-align:center;color:#94a3b8">No active benefits. Browse available plans to enroll.</div>';return;}
+    el.innerHTML=rows.map(b=>`
+      <div class="benefit-card ${b.status==='active'?'active-ben':b.status==='expired'?'expired-ben':''}">
+        <div class="ben-icon">${typeIcons[b.plan_type]||'📋'}</div>
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:4px">
+            <div class="ben-name">${b.plan_name}</div>
+            <span class="status-pill st-${b.status}">${b.status.toUpperCase()}</span>
+          </div>
+          <div class="ben-meta">
+            Coverage: ${fmt(b.coverage_amount)} · Your premium: ${fmt(b.employee_share)}/mo<br>
+            ${b.enrollment_date?'Enrolled: '+new Date(b.enrollment_date).toLocaleDateString():''}
+            ${b.expiry_date?' · Expires: '+new Date(b.expiry_date).toLocaleDateString():''}
+            ${b.nominee_name?`<br>Nominee: ${b.nominee_name} (${b.nominee_relation})`:''}
+            ${b.policy_number?`<br>Policy #: ${b.policy_number}`:''}
+          </div>
+        </div>
+        ${b.status==='active'?`<button style="padding:5px 12px;background:#fee2e2;color:#dc2626;border:none;border-radius:7px;font-size:.74rem;font-weight:700;cursor:pointer;flex-shrink:0" onclick="cancelBenefit(${b.benefit_id})">Cancel</button>`:''}
+      </div>`).join('');
+  }catch(e){el.innerHTML='<div style="color:#dc2626">Error</div>';}
+}
+
+async function cancelBenefit(id){
+  if(!confirm('Cancel this benefit plan?'))return;
+  const r=await authFetch(`/benefits/${id}/cancel`,{method:'PATCH'});
+  const d=await r.json();r.ok?(toast('Benefit cancelled'),loadMyBenefits(),loadSummary()):toast(d.message||'Error',false);
+}
+
+// Enroll modal
+function openEnrollModal(planId,planName){
+  document.getElementById('enroll-planId').value=planId;
+  document.getElementById('enrollTitle').textContent='Enroll: '+planName;
+  ['enroll-nominee','enroll-policy','enroll-start','enroll-expiry'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('enroll-start').value=new Date().toISOString().split('T')[0];
+  document.getElementById('enrollModal').classList.add('open');
+}
+function closeEnrollModal(){document.getElementById('enrollModal').classList.remove('open');}
+async function enrollInPlan(){
+  const body={plan_id:document.getElementById('enroll-planId').value,nominee_name:document.getElementById('enroll-nominee').value,nominee_relation:document.getElementById('enroll-relation').value,policy_number:document.getElementById('enroll-policy').value,enrollment_date:document.getElementById('enroll-start').value,expiry_date:document.getElementById('enroll-expiry').value||null};
+  const r=await authFetch('/benefits/enroll',{method:'POST',body:JSON.stringify(body)});
+  const d=await r.json();r.ok?(toast('✅ Enrolled successfully!'),closeEnrollModal(),loadSummary()):toast(d.message||'Error',false);
+}
+
+// Dependents
+async function loadDependents(){
+  const el=document.getElementById('depList');
+  try{
+    const r=await authFetch('/benefits/dependents');const rows=await r.json();
+    if(!rows.length){el.innerHTML='<div style="color:#94a3b8">No dependents added yet.</div>';return;}
+    el.innerHTML=rows.map(d=>`
+      <div class="dep-card">
+        <div class="dep-avatar">${d.name.charAt(0).toUpperCase()}</div>
+        <div style="flex:1">
+          <div class="dep-name">${d.name}</div>
+          <div class="dep-meta">${d.relation.charAt(0).toUpperCase()+d.relation.slice(1)} ${d.dob?'· DOB: '+new Date(d.dob).toLocaleDateString():''}
+          ${d.is_covered?'<span style="background:#dcfce7;color:#15803d;font-size:.68rem;font-weight:700;padding:1px 7px;border-radius:999px;margin-left:4px">✓ Insured</span>':''}
+          </div>
+        </div>
+        <button style="padding:5px 10px;background:#fee2e2;color:#dc2626;border:none;border-radius:7px;font-size:.74rem;font-weight:700;cursor:pointer" onclick="removeDependent(${d.dependent_id})">Remove</button>
+      </div>`).join('');
+  }catch(e){el.innerHTML='<div style="color:#dc2626">Error</div>';}
+}
+function openDepModal(){['dep-name','dep-dob'].forEach(id=>document.getElementById(id).value='');document.getElementById('dep-rel').value='spouse';document.getElementById('dep-covered').checked=false;document.getElementById('depModal').classList.add('open');}
+function closeDepModal(){document.getElementById('depModal').classList.remove('open');}
+async function saveDependent(){
+  const body={name:document.getElementById('dep-name').value,relation:document.getElementById('dep-rel').value,dob:document.getElementById('dep-dob').value||null,is_covered:document.getElementById('dep-covered').checked};
+  if(!body.name)return toast('Name required',false);
+  const r=await authFetch('/benefits/dependents',{method:'POST',body:JSON.stringify(body)});
+  const d=await r.json();r.ok?(toast('✅ Dependent added'),closeDepModal(),loadDependents(),loadSummary()):toast(d.message||'Error',false);
+}
+async function removeDependent(id){if(!confirm('Remove dependent?'))return;const r=await authFetch(`/benefits/dependents/${id}`,{method:'DELETE'});r.ok?(toast('Removed'),loadDependents(),loadSummary()):toast('Error',false);}
+
+// Admin
+async function addPlan(){
+  const body={plan_name:document.getElementById('np-name').value,plan_type:document.getElementById('np-type').value,provider:document.getElementById('np-provider').value,coverage_amount:parseFloat(document.getElementById('np-cover').value)||0,premium_monthly:(parseFloat(document.getElementById('np-emp').value)||0)+(parseFloat(document.getElementById('np-co').value)||0),employee_share:parseFloat(document.getElementById('np-emp').value)||0,company_share:parseFloat(document.getElementById('np-co').value)||0};
+  if(!body.plan_name)return toast('Plan name required',false);
+  const r=await authFetch('/benefits/plans',{method:'POST',body:JSON.stringify(body)});
+  const d=await r.json();r.ok?(toast('✅ Plan created'),filterPlans('')):toast(d.message||'Error',false);
+}
+async function loadAllBenefits(){
+  const el=document.getElementById('allBenefits');
+  try{const r=await authFetch('/benefits/');const rows=await r.json();if(!rows.length){el.innerHTML='<div style="color:#94a3b8">No enrollments yet.</div>';return;}
+  el.innerHTML=`<table style="width:100%;border-collapse:collapse;font-size:.8rem"><thead><tr style="background:#f8fafc"><th style="padding:8px;text-align:left;border-bottom:2px solid #e2e8f0">Employee</th><th style="padding:8px;text-align:left;border-bottom:2px solid #e2e8f0">Plan</th><th style="padding:8px;text-align:left;border-bottom:2px solid #e2e8f0">Coverage</th><th style="padding:8px;text-align:left;border-bottom:2px solid #e2e8f0">Status</th></tr></thead><tbody>${rows.map(b=>`<tr><td style="padding:8px;border-bottom:1px solid #f1f5f9"><b>${b.full_name}</b></td><td style="padding:8px;border-bottom:1px solid #f1f5f9">${b.plan_name}</td><td style="padding:8px;border-bottom:1px solid #f1f5f9">${fmt(b.coverage_amount)}</td><td style="padding:8px;border-bottom:1px solid #f1f5f9"><span class="status-pill st-${b.status}">${b.status.toUpperCase()}</span></td></tr>`).join('')}</tbody></table>`;}catch(e){el.innerHTML='<div style="color:#dc2626">Error</div>';}
+}
+
+loadSummary();
+filterPlans('');
+</script>
+</body>
+</html>

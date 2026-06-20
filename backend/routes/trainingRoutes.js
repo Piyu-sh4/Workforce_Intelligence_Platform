@@ -1,0 +1,12 @@
+const router=require('express').Router(),ctrl=require('../controllers/trainingController');
+const protect=require('../middleware/authMiddleware');
+const {staffOrAbove}=require('../middleware/authMiddleware');
+const audit=require('../middleware/auditMiddleware');
+router.get('/stats',protect,staffOrAbove,ctrl.getStats);
+router.get('/courses',protect,ctrl.getCourses);
+router.get('/my',protect,ctrl.getMyEnrollments);
+router.get('/all-enrollments',protect,staffOrAbove,ctrl.getAllEnrollments);
+router.post('/courses',protect,staffOrAbove,audit('CREATE_COURSE','training_courses'),ctrl.createCourse);
+router.post('/enroll',protect,audit('ENROLL_COURSE','training_enrollments'),ctrl.enroll);
+router.patch('/progress/:courseId',protect,ctrl.updateProgress);
+module.exports=router;

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Workforce Planning – Workforce Intelligence</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.07);padding:22px;margin-bottom:16px;color:#1e293b}
+.card h3{font-size:.95rem;font-weight:800;margin-bottom:16px;color:#1e293b}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.stat-card{border-radius:12px;padding:18px;text-align:center}
+.stat-num{font-size:1.8rem;font-weight:900}
+.stat-lbl{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-top:4px}
+.stat-change{font-size:.75rem;font-weight:700;margin-top:4px}
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:130px;padding-bottom:4px}
+.bar-wrap{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+.bar{border-radius:6px 6px 0 0;width:100%;min-height:4px}
+.bar-lbl{font-size:.64rem;color:#64748b;font-weight:600;white-space:nowrap;text-align:center}
+.bar-val{font-size:.65rem;font-weight:800;color:#2563eb}
+.hiring-row{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border:1.5px solid #e2e8f0;border-radius:10px;margin-bottom:8px;font-size:.82rem;background:#f8fafc}
+.hiring-row:hover{border-color:#2563eb;background:#fff}
+.dept-tag{font-size:.7rem;font-weight:700;padding:2px 9px;border-radius:999px;background:#dbeafe;color:#1d4ed8}
+.priority-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.pd-high{background:#dc2626}.pd-medium{background:#ea580c}.pd-low{background:#16a34a}
+.attrition-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f1f5f9;font-size:.81rem}
+.attrition-item:last-child{border:none}
+.risk-bar{flex:1;height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden}
+.risk-fill{height:100%;border-radius:999px}
+.rf-high{background:linear-gradient(90deg,#ef4444,#dc2626)}
+.rf-med{background:linear-gradient(90deg,#f97316,#ea580c)}
+.rf-low{background:linear-gradient(90deg,#22c55e,#16a34a)}
+.forecast-table{width:100%;border-collapse:collapse;font-size:.8rem}
+.forecast-table th{background:#f8fafc;padding:9px 10px;text-align:left;font-weight:700;color:#475569;border-bottom:2px solid #e2e8f0}
+.forecast-table td{padding:9px 10px;border-bottom:1px solid #f1f5f9}
+.forecast-table tr:hover td{background:#f0f9ff}
+.budget-bar{display:flex;height:24px;border-radius:8px;overflow:hidden;margin-bottom:8px}
+.bb-used{background:linear-gradient(90deg,#2563eb,#1d4ed8);display:flex;align-items:center;justify-content:center;color:#fff;font-size:.7rem;font-weight:700}
+.bb-remaining{background:#e2e8f0;display:flex;align-items:center;justify-content:center;color:#64748b;font-size:.7rem;font-weight:700}
+.tab-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;background:#f1f5f9;padding:8px;border-radius:14px}
+.tab-btn{padding:8px 18px;border:none;border-radius:10px;cursor:pointer;font-size:.85rem;font-weight:600;background:transparent;color:#64748b;transition:all .2s}
+.tab-btn.active{background:#fff;color:#0891b2;box-shadow:0 2px 8px rgba(8,145,178,.12)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-brand">⚡ Workforce Intelligence</div>
+  <div class="nav-info">
+    <a href="admin-dashboard.html" class="btn btn-sm btn-outline">← Dashboard</a>
+    <span id="userName" class="nav-user"></span>
+    <button onclick="logout()" class="btn btn-sm btn-outline">Logout</button>
+  </div>
+</nav>
+
+<div style="max-width:1100px;margin:0 auto;padding:24px">
+  <div style="margin-bottom:20px">
+    <h1 style="font-size:1.5rem;font-weight:900;color:#1e293b">📊 Workforce Planning</h1>
+    <p style="color:#64748b;font-size:.9rem">Headcount forecasting · Hiring pipeline · Attrition risk · Budget planning</p>
+  </div>
+
+  <!-- Key Metrics -->
+  <div class="g3" style="margin-bottom:20px">
+    <div class="stat-card" style="background:#eff6ff;border:1.5px solid #93c5fd"><div class="stat-num" style="color:#1d4ed8">152</div><div class="stat-lbl" style="color:#1d4ed8">Current Headcount</div><div class="stat-change" style="color:#16a34a">↑ +12 this quarter</div></div>
+    <div class="stat-card" style="background:#fef9c3;border:1.5px solid #fde047"><div class="stat-num" style="color:#854d0e">18</div><div class="stat-lbl" style="color:#854d0e">Open Positions</div><div class="stat-change" style="color:#ea580c">↑ 6 new JDs raised</div></div>
+    <div class="stat-card" style="background:#fff7ed;border:1.5px solid #fed7aa"><div class="stat-num" style="color:#ea580c">8.6%</div><div class="stat-lbl" style="color:#ea580c">Attrition Rate (YTD)</div><div class="stat-change" style="color:#dc2626">↑ Industry avg: 12%</div></div>
+    <div class="stat-card" style="background:#dcfce7;border:1.5px solid #86efac"><div class="stat-num" style="color:#15803d">175</div><div class="stat-lbl" style="color:#15803d">Target Headcount Q4</div><div class="stat-change" style="color:#16a34a">+23 to hire</div></div>
+    <div class="stat-card" style="background:#f5f3ff;border:1.5px solid #c4b5fd"><div class="stat-num" style="color:#6d28d9">₹4.2Cr</div><div class="stat-lbl" style="color:#6d28d9">Monthly Payroll</div><div class="stat-change" style="color:#7c3aed">Budget: ₹5Cr/mo</div></div>
+    <div class="stat-card" style="background:#fce7f3;border:1.5px solid #f9a8d4"><div class="stat-num" style="color:#be185d">42</div><div class="stat-lbl" style="color:#be185d">Avg Days to Hire</div><div class="stat-change" style="color:#16a34a">↓ from 56 days</div></div>
+  </div>
+
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('headcount',this)">👥 Headcount</button>
+    <button class="tab-btn" onclick="switchTab('hiring',this)">📋 Hiring Pipeline</button>
+    <button class="tab-btn" onclick="switchTab('attrition',this)">⚠️ Attrition Risk</button>
+    <button class="tab-btn" onclick="switchTab('forecast',this)">🔮 Forecast</button>
+    <button class="tab-btn" onclick="switchTab('budget',this)">💰 Budget</button>
+  </div>
+
+  <!-- HEADCOUNT -->
+  <div id="tab-headcount" class="tab-panel active">
+    <div class="g2">
+      <div class="card">
+        <h3>📊 Headcount by Department</h3>
+        <div class="bar-chart">
+          <div class="bar-wrap"><div class="bar-val">48</div><div class="bar" style="height:96px;background:linear-gradient(180deg,#60a5fa,#2563eb)"></div><div class="bar-lbl">Eng</div></div>
+          <div class="bar-wrap"><div class="bar-val">22</div><div class="bar" style="height:44px;background:linear-gradient(180deg,#c4b5fd,#7c3aed)"></div><div class="bar-lbl">QA</div></div>
+          <div class="bar-wrap"><div class="bar-val">18</div><div class="bar" style="height:36px;background:linear-gradient(180deg,#fde68a,#f59e0b)"></div><div class="bar-lbl">DevOps</div></div>
+          <div class="bar-wrap"><div class="bar-val">15</div><div class="bar" style="height:30px;background:linear-gradient(180deg,#6ee7b7,#10b981)"></div><div class="bar-lbl">AI/ML</div></div>
+          <div class="bar-wrap"><div class="bar-val">14</div><div class="bar" style="height:28px;background:linear-gradient(180deg,#fca5a5,#ef4444)"></div><div class="bar-lbl">Prod</div></div>
+          <div class="bar-wrap"><div class="bar-val">10</div><div class="bar" style="height:20px;background:linear-gradient(180deg,#f9a8d4,#ec4899)"></div><div class="bar-lbl">HR</div></div>
+          <div class="bar-wrap"><div class="bar-val">8</div><div class="bar" style="height:16px;background:linear-gradient(180deg,#6ee7b7,#059669)"></div><div class="bar-lbl">Fin</div></div>
+          <div class="bar-wrap"><div class="bar-val">17</div><div class="bar" style="height:34px;background:linear-gradient(180deg,#fcd34d,#d97706)"></div><div class="bar-lbl">Lead</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>📍 Headcount by Location</h3>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div><div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:3px"><span style="font-weight:600">Bengaluru</span><span style="font-weight:800;color:#2563eb">58</span></div><div style="height:7px;background:#e2e8f0;border-radius:999px;overflow:hidden"><div style="width:38%;height:100%;background:#2563eb;border-radius:999px"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:3px"><span style="font-weight:600">Hyderabad</span><span style="font-weight:800;color:#7c3aed">32</span></div><div style="height:7px;background:#e2e8f0;border-radius:999px;overflow:hidden"><div style="width:21%;height:100%;background:#7c3aed;border-radius:999px"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:3px"><span style="font-weight:600">Pune</span><span style="font-weight:800;color:#ea580c">24</span></div><div style="height:7px;background:#e2e8f0;border-radius:999px;overflow:hidden"><div style="width:16%;height:100%;background:#ea580c;border-radius:999px"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:3px"><span style="font-weight:600">Chennai</span><span style="font-weight:800;color:#0891b2">18</span></div><div style="height:7px;background:#e2e8f0;border-radius:999px;overflow:hidden"><div style="width:12%;height:100%;background:#0891b2;border-radius:999px"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:3px"><span style="font-weight:600">Gurugram</span><span style="font-weight:800;color:#16a34a">12</span></div><div style="height:7px;background:#e2e8f0;border-radius:999px;overflow:hidden"><div style="width:8%;height:100%;background:#16a34a;border-radius:999px"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:3px"><span style="font-weight:600">Remote</span><span style="font-weight:800;color:#64748b">8</span></div><div style="height:7px;background:#e2e8f0;border-radius:999px;overflow:hidden"><div style="width:5%;height:100%;background:#94a3b8;border-radius:999px"></div></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>📈 Headcount Growth (Last 12 Months)</h3>
+      <div class="bar-chart" style="height:100px">
+        <div class="bar-wrap"><div class="bar-val">128</div><div class="bar" style="height:64px;background:linear-gradient(180deg,#93c5fd,#2563eb)"></div><div class="bar-lbl">Jun'24</div></div>
+        <div class="bar-wrap"><div class="bar-val">131</div><div class="bar" style="height:66px;background:linear-gradient(180deg,#93c5fd,#2563eb)"></div><div class="bar-lbl">Jul</div></div>
+        <div class="bar-wrap"><div class="bar-val">135</div><div class="bar" style="height:68px;background:linear-gradient(180deg,#93c5fd,#2563eb)"></div><div class="bar-lbl">Aug</div></div>
+        <div class="bar-wrap"><div class="bar-val">138</div><div class="bar" style="height:69px;background:linear-gradient(180deg,#93c5fd,#2563eb)"></div><div class="bar-lbl">Sep</div></div>
+        <div class="bar-wrap"><div class="bar-val">136</div><div class="bar" style="height:68px;background:linear-gradient(180deg,#93c5fd,#2563eb)"></div><div class="bar-lbl">Oct</div></div>
+        <div class="bar-wrap"><div class="bar-val">140</div><div class="bar" style="height:70px;background:linear-gradient(180deg,#93c5fd,#2563eb)"></div><div class="bar-lbl">Nov</div></div>
+        <div class="bar-wrap"><div class="bar-val">142</div><div class="bar" style="height:71px;background:linear-gradient(180deg,#93c5fd,#2563eb)"></div><div class="bar-lbl">Dec</div></div>
+        <div class="bar-wrap"><div class="bar-val">144</div><div class="bar" style="height:72px;background:linear-gradient(180deg,#93c5fd,#2563eb)"></div><div class="bar-lbl">Jan</div></div>
+        <div class="bar-wrap"><div class="bar-val">146</div><div class="bar" style="height:73px;background:linear-gradient(180deg,#93c5fd,#2563eb)"></div><div class="bar-lbl">Feb</div></div>
+        <div class="bar-wrap"><div class="bar-val">148</div><div class="bar" style="height:74px;background:linear-gradient(180deg,#93c5fd,#2563eb)"></div><div class="bar-lbl">Mar</div></div>
+        <div class="bar-wrap"><div class="bar-val">150</div><div class="bar" style="height:75px;background:linear-gradient(180deg,#93c5fd,#2563eb)"></div><div class="bar-lbl">Apr</div></div>
+        <div class="bar-wrap"><div class="bar-val">152</div><div class="bar" style="height:76px;background:linear-gradient(180deg,#34d399,#16a34a)"></div><div class="bar-lbl">Jun'25</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HIRING PIPELINE -->
+  <div id="tab-hiring" class="tab-panel">
+    <div class="card">
+      <h3>📋 Open Positions (18)</h3>
+      <div class="hiring-row"><div><b>Senior Backend Engineer (Node.js)</b><div style="font-size:.74rem;color:#64748b;margin-top:1px">Bengaluru · L4 · ₹18–24 LPA</div></div><div style="display:flex;align-items:center;gap:8px"><span class="dept-tag">Engineering</span><div class="priority-dot pd-high"></div><span style="font-size:.72rem;font-weight:700;color:#dc2626">High</span></div></div>
+      <div class="hiring-row"><div><b>ML Engineer (NLP / LLMs)</b><div style="font-size:.74rem;color:#64748b;margin-top:1px">Hyderabad · L3–L4 · ₹16–22 LPA</div></div><div style="display:flex;align-items:center;gap:8px"><span class="dept-tag">AI/ML</span><div class="priority-dot pd-high"></div><span style="font-size:.72rem;font-weight:700;color:#dc2626">High</span></div></div>
+      <div class="hiring-row"><div><b>DevOps Engineer (K8s / AWS)</b><div style="font-size:.74rem;color:#64748b;margin-top:1px">Bengaluru · L3 · ₹12–18 LPA</div></div><div style="display:flex;align-items:center;gap:8px"><span class="dept-tag">DevOps</span><div class="priority-dot pd-high"></div><span style="font-size:.72rem;font-weight:700;color:#dc2626">High</span></div></div>
+      <div class="hiring-row"><div><b>Senior QA Automation Engineer</b><div style="font-size:.74rem;color:#64748b;margin-top:1px">Pune · L4 · ₹12–16 LPA</div></div><div style="display:flex;align-items:center;gap:8px"><span class="dept-tag">QA</span><div class="priority-dot pd-medium"></div><span style="font-size:.72rem;font-weight:700;color:#ea580c">Med</span></div></div>
+      <div class="hiring-row"><div><b>Product Manager (Fintech)</b><div style="font-size:.74rem;color:#64748b;margin-top:1px">Gurugram · L5 · ₹22–30 LPA</div></div><div style="display:flex;align-items:center;gap:8px"><span class="dept-tag">Product</span><div class="priority-dot pd-medium"></div><span style="font-size:.72rem;font-weight:700;color:#ea580c">Med</span></div></div>
+      <div class="hiring-row"><div><b>React Native Developer</b><div style="font-size:.74rem;color:#64748b;margin-top:1px">Bengaluru · L3 · ₹10–14 LPA</div></div><div style="display:flex;align-items:center;gap:8px"><span class="dept-tag">Engineering</span><div class="priority-dot pd-low"></div><span style="font-size:.72rem;font-weight:700;color:#16a34a">Low</span></div></div>
+      <div style="text-align:center;padding:12px;font-size:.8rem;color:#64748b">+ 12 more positions</div>
+    </div>
+  </div>
+
+  <!-- ATTRITION -->
+  <div id="tab-attrition" class="tab-panel">
+    <div class="card">
+      <h3>⚠️ AI Attrition Risk Analysis</h3>
+      <p style="font-size:.8rem;color:#64748b;margin-bottom:14px">ML model analyzing tenure, salary revision history, attendance, performance trends and task overdue rates.</p>
+      <div class="attrition-item"><div style="width:130px;font-size:.8rem;font-weight:700;color:#1e293b;flex-shrink:0">Rahul Mehta</div><div class="risk-bar"><div class="risk-fill rf-high" style="width:82%"></div></div><span style="font-size:.78rem;font-weight:800;color:#dc2626;width:40px;text-align:right">82%</span></div>
+      <div class="attrition-item"><div style="width:130px;font-size:.8rem;font-weight:700;color:#1e293b;flex-shrink:0">Deepak Verma</div><div class="risk-bar"><div class="risk-fill rf-high" style="width:74%"></div></div><span style="font-size:.78rem;font-weight:800;color:#dc2626;width:40px;text-align:right">74%</span></div>
+      <div class="attrition-item"><div style="width:130px;font-size:.8rem;font-weight:700;color:#1e293b;flex-shrink:0">Kiran Patel</div><div class="risk-bar"><div class="risk-fill rf-med" style="width:61%"></div></div><span style="font-size:.78rem;font-weight:800;color:#ea580c;width:40px;text-align:right">61%</span></div>
+      <div class="attrition-item"><div style="width:130px;font-size:.8rem;font-weight:700;color:#1e293b;flex-shrink:0">Anita Rao</div><div class="risk-bar"><div class="risk-fill rf-med" style="width:54%"></div></div><span style="font-size:.78rem;font-weight:800;color:#ea580c;width:40px;text-align:right">54%</span></div>
+      <div class="attrition-item"><div style="width:130px;font-size:.8rem;font-weight:700;color:#1e293b;flex-shrink:0">Sanjay Kumar</div><div class="risk-bar"><div class="risk-fill rf-med" style="width:48%"></div></div><span style="font-size:.78rem;font-weight:800;color:#ea580c;width:40px;text-align:right">48%</span></div>
+      <div class="attrition-item"><div style="width:130px;font-size:.8rem;font-weight:700;color:#1e293b;flex-shrink:0">Priya Sharma</div><div class="risk-bar"><div class="risk-fill rf-low" style="width:18%"></div></div><span style="font-size:.78rem;font-weight:800;color:#16a34a;width:40px;text-align:right">18%</span></div>
+      <div class="attrition-item"><div style="width:130px;font-size:.8rem;font-weight:700;color:#1e293b;flex-shrink:0">Arjun Patel</div><div class="risk-bar"><div class="risk-fill rf-low" style="width:12%"></div></div><span style="font-size:.78rem;font-weight:800;color:#16a34a;width:40px;text-align:right">12%</span></div>
+    </div>
+  </div>
+
+  <!-- FORECAST -->
+  <div id="tab-forecast" class="tab-panel">
+    <div class="card">
+      <h3>🔮 Headcount Forecast — Next 6 Quarters</h3>
+      <table class="forecast-table">
+        <thead><tr><th>Quarter</th><th>Current HC</th><th>Projected Hires</th><th>Expected Exits</th><th>Forecast HC</th><th>vs Target</th></tr></thead>
+        <tbody>
+          <tr><td><b>Q3 2025</b></td><td>152</td><td style="color:#16a34a">+12</td><td style="color:#dc2626">−4</td><td><b>160</b></td><td><span style="color:#16a34a;font-weight:700">−15 below</span></td></tr>
+          <tr><td><b>Q4 2025</b></td><td>160</td><td style="color:#16a34a">+15</td><td style="color:#dc2626">−5</td><td><b>170</b></td><td><span style="color:#16a34a;font-weight:700">−5 below</span></td></tr>
+          <tr><td><b>Q1 2026</b></td><td>170</td><td style="color:#16a34a">+10</td><td style="color:#dc2626">−4</td><td><b>176</b></td><td><span style="color:#2563eb;font-weight:700">+1 above ✓</span></td></tr>
+          <tr><td><b>Q2 2026</b></td><td>176</td><td style="color:#16a34a">+8</td><td style="color:#dc2626">−6</td><td><b>178</b></td><td><span style="color:#2563eb;font-weight:700">On track</span></td></tr>
+          <tr><td><b>Q3 2026</b></td><td>178</td><td style="color:#16a34a">+12</td><td style="color:#dc2626">−5</td><td><b>185</b></td><td><span style="color:#16a34a;font-weight:700">+10 surplus</span></td></tr>
+          <tr><td><b>Q4 2026</b></td><td>185</td><td style="color:#16a34a">+15</td><td style="color:#dc2626">−8</td><td><b>192</b></td><td><span style="color:#16a34a;font-weight:700">+17 surplus</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- BUDGET -->
+  <div id="tab-budget" class="tab-panel">
+    <div class="card">
+      <h3>💰 Payroll Budget vs Actual (FY 2025-26)</h3>
+      <div style="font-size:.78rem;color:#64748b;margin-bottom:12px">Annual Budget: ₹6,00,00,000 · Spent YTD (3 months): ₹1,26,00,000</div>
+      <div class="budget-bar">
+        <div class="bb-used" style="width:21%">21% used</div>
+        <div class="bb-remaining" style="flex:1">79% remaining</div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:.75rem;color:#64748b;margin-bottom:20px"><span>₹1.26Cr spent</span><span>₹4.74Cr remaining</span></div>
+      <table class="forecast-table">
+        <thead><tr><th>Department</th><th>Monthly Cost</th><th>Annual Budget</th><th>Utilization</th></tr></thead>
+        <tbody>
+          <tr><td>Engineering</td><td>₹18,40,000</td><td>₹2,20,80,000</td><td><span style="color:#16a34a;font-weight:700">84%</span></td></tr>
+          <tr><td>QA</td><td>₹6,60,000</td><td>₹79,20,000</td><td><span style="color:#16a34a;font-weight:700">76%</span></td></tr>
+          <tr><td>DevOps</td><td>₹7,20,000</td><td>₹86,40,000</td><td><span style="color:#ea580c;font-weight:700">91%</span></td></tr>
+          <tr><td>AI / Data</td><td>₹8,25,000</td><td>₹99,00,000</td><td><span style="color:#16a34a;font-weight:700">78%</span></td></tr>
+          <tr><td>Product</td><td>₹5,60,000</td><td>₹67,20,000</td><td><span style="color:#16a34a;font-weight:700">82%</span></td></tr>
+          <tr><td>HR + Finance</td><td>₹4,20,000</td><td>₹50,40,000</td><td><span style="color:#16a34a;font-weight:700">69%</span></td></tr>
+          <tr style="font-weight:800;background:#f8fafc"><td>Total</td><td>₹50,25,000</td><td>₹6,03,00,000</td><td><span style="color:#2563eb;font-weight:900">83%</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+let token=localStorage.getItem('token');
+if(!token)location.href='login.html';
+document.getElementById('userName').textContent=localStorage.getItem('full_name')||'User';
+function logout(){localStorage.clear();location.href='login.html';}
+function switchTab(id,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');btn.classList.add('active');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Loan Portal – Workforce Intelligence</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .tab-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;background:#f1f5f9;padding:8px;border-radius:14px}
+    .tab-btn{padding:8px 18px;border:none;border-radius:10px;cursor:pointer;font-size:.85rem;font-weight:600;background:transparent;color:#64748b;transition:all .2s}
+    .tab-btn.active{background:#fff;color:#2563eb;box-shadow:0 2px 8px rgba(37,99,235,.15)}
+    .tab-panel{display:none}.tab-panel.active{display:block}
+    .card{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.07);padding:24px;margin-bottom:20px}
+    .card-title{font-size:1rem;font-weight:800;color:#1e293b;margin-bottom:16px}
+    .loan-type-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:24px}
+    .loan-type-card{border:2px solid #e2e8f0;border-radius:12px;padding:16px;text-align:center;cursor:pointer;transition:all .2s;background:#f8fafc}
+    .loan-type-card:hover{border-color:#2563eb;background:#eff6ff}
+    .loan-type-card.selected{border-color:#2563eb;background:#dbeafe}
+    .loan-icon{font-size:2rem;margin-bottom:8px}
+    .loan-type-name{font-size:.82rem;font-weight:700;color:#1e293b}
+    .loan-limit{font-size:.72rem;color:#64748b;margin-top:4px}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+    .form-group{margin-bottom:0}
+    .form-group label{font-size:.82rem;font-weight:600;color:#475569;display:block;margin-bottom:5px}
+    .form-group input,.form-group select,.form-group textarea{width:100%;padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:.87rem;background:#f8fafc;transition:border .2s}
+    .form-group input:focus,.form-group select:focus{outline:none;border-color:#2563eb;background:#fff}
+    .emi-result{background:linear-gradient(135deg,#1e3a8a,#2563eb);border-radius:16px;padding:22px;color:#fff;margin:20px 0}
+    .emi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+    .emi-item{background:rgba(255,255,255,.12);border-radius:10px;padding:12px;text-align:center}
+    .emi-value{font-size:1.2rem;font-weight:900}
+    .emi-label{font-size:.72rem;color:#bfdbfe;margin-top:3px}
+    .range-slider{width:100%;accent-color:#2563eb}
+    .range-labels{display:flex;justify-content:space-between;font-size:.74rem;color:#94a3b8;margin-top:4px}
+    .btn-primary{background:#2563eb;color:#fff;border:none;padding:10px 28px;border-radius:10px;font-size:.87rem;font-weight:700;cursor:pointer}
+    .btn-primary:hover{background:#1d4ed8}
+    .btn-outline{border:1.5px solid #2563eb;color:#2563eb;background:#fff;padding:10px 22px;border-radius:10px;font-size:.87rem;font-weight:700;cursor:pointer}
+    .loan-card{border:1.5px solid #e2e8f0;border-radius:12px;padding:18px;margin-bottom:12px;background:#fff}
+    .loan-card:hover{border-color:#2563eb;box-shadow:0 4px 16px rgba(37,99,235,.1)}
+    .loan-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;flex-wrap:wrap;gap:8px}
+    .loan-title{font-weight:800;color:#1e293b;font-size:.95rem}
+    .loan-amount{font-size:1.1rem;font-weight:900;color:#2563eb}
+    .loan-meta{font-size:.78rem;color:#64748b;line-height:1.7}
+    .status-pill{display:inline-block;padding:4px 12px;border-radius:999px;font-size:.72rem;font-weight:700}
+    .st-pending{background:#fef9c3;color:#854d0e}
+    .st-approved{background:#dcfce7;color:#15803d}
+    .st-rejected{background:#fee2e2;color:#991b1b}
+    .st-disbursed{background:#dbeafe;color:#1d4ed8}
+    .st-closed{background:#f1f5f9;color:#475569}
+    .st-under_review{background:#ede9fe;color:#6d28d9}
+    .approval-chain{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+    .chain-step{display:flex;align-items:center;gap:6px;font-size:.75rem;font-weight:600}
+    .chain-dot{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:900}
+    .chain-dot.done{background:#dcfce7;color:#15803d}
+    .chain-dot.pending{background:#fef9c3;color:#854d0e}
+    .chain-dot.rejected{background:#fee2e2;color:#991b1b}
+    .chain-arrow{color:#94a3b8;font-size:.8rem}
+    .schedule-table{width:100%;border-collapse:collapse;font-size:.82rem}
+    .schedule-table th{background:#f8fafc;padding:9px 10px;text-align:left;font-weight:700;color:#475569;border-bottom:2px solid #e2e8f0}
+    .schedule-table td{padding:9px 10px;border-bottom:1px solid #f1f5f9}
+    .schedule-table tr:hover td{background:#f0f9ff}
+    .schedule-table td.paid{color:#15803d;font-weight:700}
+    .schedule-table td.overdue{color:#dc2626;font-weight:700}
+    .eligibility-box{border:2px solid #e2e8f0;border-radius:14px;padding:20px;text-align:center}
+    .eligibility-box.eligible{border-color:#16a34a;background:#f0fdf4}
+    .eligibility-box.ineligible{border-color:#dc2626;background:#fff5f5}
+    .elig-amount{font-size:2rem;font-weight:900;color:#1e293b;margin:8px 0}
+    .toast{position:fixed;bottom:24px;right:24px;background:#1e293b;color:#fff;padding:12px 22px;border-radius:12px;font-size:.87rem;font-weight:600;z-index:9999;transform:translateY(80px);opacity:0;transition:all .3s}
+    .toast.show{transform:translateY(0);opacity:1}
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;align-items:center;justify-content:center}
+    .modal-overlay.open{display:flex}
+    .modal-box{background:#fff;border-radius:18px;padding:28px;width:min(700px,95vw);max-height:90vh;overflow-y:auto}
+    .modal-title{font-size:1.05rem;font-weight:800;margin-bottom:18px;color:#1e293b}
+    .modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+    .btn-cancel{padding:9px 20px;border:1.5px solid #e2e8f0;border-radius:8px;background:#fff;cursor:pointer;font-size:.85rem;font-weight:600}
+    @media(max-width:600px){.form-row{grid-template-columns:1fr}.emi-grid{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-brand">⚡ Workforce Intelligence</div>
+  <div class="nav-info">
+    <a href="employee-dashboard.html" class="btn btn-sm btn-outline">← Dashboard</a>
+    <span id="userName" class="nav-user"></span>
+    <button onclick="logout()" class="btn btn-sm btn-outline">Logout</button>
+  </div>
+</nav>
+
+<div style="max-width:1000px;margin:0 auto;padding:24px">
+  <div style="margin-bottom:20px">
+    <h1 style="font-size:1.5rem;font-weight:900;color:#1e293b">🏦 Employee Loan Portal</h1>
+    <p style="color:#64748b;font-size:.9rem">Apply for company loans with EMI deducted from salary</p>
+  </div>
+
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('apply',this)">📋 Apply for Loan</button>
+    <button class="tab-btn" onclick="switchTab('my',this)">📁 My Loans</button>
+    <button class="tab-btn" id="adminTab" style="display:none" onclick="switchTab('admin',this)">🔧 All Loans</button>
+  </div>
+
+  <!-- APPLY -->
+  <div id="tab-apply" class="tab-panel active">
+    <!-- Eligibility -->
+    <div class="card" id="eligCard">
+      <div class="card-title">✅ Loan Eligibility</div>
+      <div id="eligResult"><div style="color:#94a3b8">Checking eligibility…</div></div>
+    </div>
+
+    <!-- EMI Calculator -->
+    <div class="card">
+      <div class="card-title">🧮 EMI Calculator</div>
+      <div class="loan-type-grid" id="loanTypeGrid">
+        <!-- filled by JS -->
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Loan Amount (₹)</label>
+          <input type="number" id="calc-amount" value="500000" min="10000" step="10000" oninput="updateCalc()">
+          <input type="range" class="range-slider" id="calc-slider" min="10000" max="5000000" step="10000" value="500000" oninput="document.getElementById('calc-amount').value=this.value;updateCalc()">
+          <div class="range-labels"><span>₹10K</span><span>₹50L</span></div>
+        </div>
+        <div class="form-group">
+          <label>Tenure (months)</label>
+          <input type="number" id="calc-tenure" value="36" min="6" max="120" oninput="updateCalc()">
+          <input type="range" class="range-slider" id="calc-tenure-slider" min="6" max="120" step="6" value="36" oninput="document.getElementById('calc-tenure').value=this.value;updateCalc()">
+          <div class="range-labels"><span>6 mo</span><span>120 mo</span></div>
+        </div>
+      </div>
+      <div class="form-row" style="margin-bottom:0">
+        <div class="form-group">
+          <label>Interest Rate (% p.a.)</label>
+          <input type="number" id="calc-rate" value="8" min="0" max="24" step="0.1" oninput="updateCalc()">
+        </div>
+      </div>
+      <div class="emi-result">
+        <div style="font-size:.9rem;font-weight:700;color:#bfdbfe">Monthly EMI Breakdown</div>
+        <div class="emi-grid">
+          <div class="emi-item"><div class="emi-value" id="r-emi">—</div><div class="emi-label">Monthly EMI</div></div>
+          <div class="emi-item"><div class="emi-value" id="r-principal">—</div><div class="emi-label">Principal</div></div>
+          <div class="emi-item"><div class="emi-value" id="r-interest">—</div><div class="emi-label">Total Interest</div></div>
+          <div class="emi-item"><div class="emi-value" id="r-total">—</div><div class="emi-label">Total Payable</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Application Form -->
+    <div class="card">
+      <div class="card-title">📝 Loan Application</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Loan Type *</label>
+          <select id="app-type">
+            <option value="home">🏠 Home Loan</option>
+            <option value="vehicle">🚗 Vehicle Loan</option>
+            <option value="education">🎓 Education Loan</option>
+            <option value="marriage">💍 Marriage Loan</option>
+            <option value="medical">🏥 Medical Loan</option>
+            <option value="emergency">🚨 Emergency Loan</option>
+            <option value="personal">👤 Personal Loan</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Loan Amount (₹) *</label>
+          <input type="number" id="app-principal" placeholder="e.g. 500000">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Tenure (months) *</label>
+          <input type="number" id="app-tenure" placeholder="e.g. 36">
+        </div>
+        <div class="form-group">
+          <label>Interest Rate (% p.a.)</label>
+          <input type="number" id="app-rate" value="8" step="0.1">
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:20px">
+        <label>Purpose / Reason *</label>
+        <textarea id="app-purpose" rows="3" style="width:100%;padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:.87rem;resize:vertical" placeholder="Describe the purpose of this loan…"></textarea>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn-primary" onclick="applyLoan()">📤 Submit Application</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MY LOANS -->
+  <div id="tab-my" class="tab-panel">
+    <div id="myLoansList"><div style="color:#94a3b8">Loading…</div></div>
+  </div>
+
+  <!-- ADMIN -->
+  <div id="tab-admin" class="tab-panel">
+    <div id="allLoansList"><div style="color:#94a3b8">Loading…</div></div>
+  </div>
+</div>
+
+<!-- Repayment Schedule Modal -->
+<div class="modal-overlay" id="schedModal">
+  <div class="modal-box">
+    <div class="modal-title">📅 Repayment Schedule</div>
+    <div id="schedContent"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="document.getElementById('schedModal').classList.remove('open')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Review Modal (Admin) -->
+<div class="modal-overlay" id="reviewModal">
+  <div class="modal-box" style="max-width:440px">
+    <div class="modal-title" id="reviewTitle">Review Loan</div>
+    <input type="hidden" id="reviewLoanId">
+    <input type="hidden" id="reviewEndpoint">
+    <div class="form-group" style="margin-bottom:14px">
+      <label>Remarks</label>
+      <textarea id="reviewRemarks" rows="3" style="width:100%;padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:.87rem"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="document.getElementById('reviewModal').classList.remove('open')">Cancel</button>
+      <button style="padding:9px 20px;background:#dc2626;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:.85rem;font-weight:700" onclick="submitReview('rejected')">✗ Reject</button>
+      <button class="btn-primary" onclick="submitReview('approved')">✓ Approve</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = 'http://localhost:5000/api';
+let token = localStorage.getItem('token');
+let role = parseInt(localStorage.getItem('role_id')||'2');
+if (!token) location.href='login.html';
+document.getElementById('userName').textContent = localStorage.getItem('full_name')||'Employee';
+if ([1,3,4].includes(role)) document.getElementById('adminTab').style.display='';
+
+function logout(){ localStorage.clear(); location.href='login.html'; }
+function authFetch(url,opts={}){ opts.headers={...(opts.headers||{}),Authorization:'Bearer '+token,'Content-Type':'application/json'}; return fetch(API+url,opts); }
+function fmt(n){ return '₹'+Number(n).toLocaleString('en-IN'); }
+function toast(msg,ok=true){ const t=document.getElementById('toast'); t.textContent=msg; t.style.background=ok?'#16a34a':'#dc2626'; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3000); }
+
+function switchTab(id,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='my') loadMyLoans();
+  if(id==='admin') loadAllLoans();
+}
+
+const loanTypes = [
+  {type:'home',icon:'🏠',name:'Home Loan',limit:'Up to 36× salary'},
+  {type:'vehicle',icon:'🚗',name:'Vehicle Loan',limit:'Up to 18× salary'},
+  {type:'education',icon:'🎓',name:'Education Loan',limit:'Up to 12× salary'},
+  {type:'marriage',icon:'💍',name:'Marriage Loan',limit:'Up to 6× salary'},
+  {type:'medical',icon:'🏥',name:'Medical Loan',limit:'Up to 3× salary'},
+  {type:'emergency',icon:'🚨',name:'Emergency Loan',limit:'Up to 2× salary'},
+  {type:'personal',icon:'👤',name:'Personal Loan',limit:'Up to 6× salary'},
+];
+
+let selectedType = 'home';
+document.getElementById('loanTypeGrid').innerHTML = loanTypes.map(l=>`
+  <div class="loan-type-card${l.type===selectedType?' selected':''}" onclick="selectLoanType('${l.type}',this)">
+    <div class="loan-icon">${l.icon}</div>
+    <div class="loan-type-name">${l.name}</div>
+    <div class="loan-limit">${l.limit}</div>
+  </div>`).join('');
+
+function selectLoanType(t,el){
+  selectedType=t;
+  document.querySelectorAll('.loan-type-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('app-type').value=t;
+}
+
+function calcEMI(p,r,n){ if(r===0)return{emi:p/n,total:p,interest:0}; const mr=r/12/100; const emi=(p*mr*Math.pow(1+mr,n))/(Math.pow(1+mr,n)-1); const total=emi*n; return{emi:Math.round(emi),total:Math.round(total),interest:Math.round(total-p)}; }
+
+function updateCalc(){
+  const p=parseFloat(document.getElementById('calc-amount').value)||0;
+  const n=parseInt(document.getElementById('calc-tenure').value)||1;
+  const r=parseFloat(document.getElementById('calc-rate').value)||0;
+  document.getElementById('calc-slider').value=p;
+  document.getElementById('calc-tenure-slider').value=n;
+  const {emi,total,interest}=calcEMI(p,r,n);
+  document.getElementById('r-emi').textContent=fmt(emi);
+  document.getElementById('r-principal').textContent=fmt(p);
+  document.getElementById('r-interest').textContent=fmt(interest);
+  document.getElementById('r-total').textContent=fmt(total);
+}
+
+async function checkEligibility(){
+  try{
+    const r=await authFetch('/loans/eligibility');
+    const d=await r.json();
+    const el=document.getElementById('eligResult');
+    if(!r.ok||!d.eligible){
+      el.innerHTML=`<div class="eligibility-box ineligible">
+        <div style="font-size:1.5rem">⚠️</div>
+        <div style="font-weight:700;color:#dc2626;margin:8px 0">${d.message||'Not eligible'}</div>
+        <div style="font-size:.82rem;color:#64748b">${d.reason||'Minimum tenure or active loan requirement not met'}</div>
+      </div>`;
+    } else {
+      el.innerHTML=`<div class="eligibility-box eligible">
+        <div style="font-size:1.5rem">✅</div>
+        <div style="font-weight:700;color:#15803d;margin:8px 0">You are eligible for a loan</div>
+        <div class="elig-amount">${fmt(d.max_amount||0)}</div>
+        <div style="font-size:.82rem;color:#64748b">Maximum eligible amount · EMI limit: ${fmt(d.max_emi||0)}/month</div>
+      </div>`;
+    }
+  } catch(e){
+    document.getElementById('eligResult').innerHTML='<div style="color:#94a3b8">Could not check eligibility</div>';
+  }
+}
+
+async function applyLoan(){
+  const body={
+    loan_type:document.getElementById('app-type').value,
+    principal:parseFloat(document.getElementById('app-principal').value)||0,
+    tenure_months:parseInt(document.getElementById('app-tenure').value)||0,
+    interest_rate:parseFloat(document.getElementById('app-rate').value)||8,
+    purpose:document.getElementById('app-purpose').value
+  };
+  if(!body.principal||!body.tenure_months||!body.purpose) return toast('Fill all required fields',false);
+  const {emi}=calcEMI(body.principal,body.interest_rate,body.tenure_months);
+  body.emi_amount=emi;
+  const r=await authFetch('/loans/apply',{method:'POST',body:JSON.stringify(body)});
+  const d=await r.json();
+  r.ok?toast('✅ Application submitted! Awaiting manager approval.'):toast(d.message||'Error',false);
+}
+
+const stCls={pending:'st-pending',under_review:'st-under_review',approved:'st-approved',rejected:'st-rejected',disbursed:'st-disbursed',closed:'st-closed'};
+const stLabel={pending:'Pending',under_review:'Under Review',approved:'Approved',rejected:'Rejected',disbursed:'Disbursed',closed:'Closed'};
+const loanIcon={home:'🏠',vehicle:'🚗',education:'🎓',marriage:'💍',medical:'🏥',emergency:'🚨',personal:'👤'};
+
+function chainDot(action,label){
+  const cls=action==='approved'?'done':action==='rejected'?'rejected':'pending';
+  const icon=action==='approved'?'✓':action==='rejected'?'✗':'?';
+  return `<div class="chain-step"><div class="chain-dot ${cls}">${icon}</div><span style="color:#64748b;font-size:.75rem">${label}</span></div>`;
+}
+
+function renderLoan(l,isAdmin=false){
+  return `<div class="loan-card">
+    <div class="loan-header">
+      <div>
+        <div class="loan-title">${loanIcon[l.loan_type]||'💰'} ${l.loan_type.charAt(0).toUpperCase()+l.loan_type.slice(1)} Loan</div>
+        <div class="loan-meta">Applied: ${new Date(l.created_at).toLocaleDateString()} · Tenure: ${l.tenure_months} months · Rate: ${l.interest_rate}%</div>
+        ${isAdmin?`<div class="loan-meta" style="color:#2563eb;font-weight:600">Employee: ${l.full_name||'–'}</div>`:''}
+      </div>
+      <div style="text-align:right">
+        <div class="loan-amount">${fmt(l.principal)}</div>
+        <div style="font-size:.78rem;color:#64748b">EMI: ${fmt(l.emi_amount||0)}/mo</div>
+        <span class="status-pill ${stCls[l.status]||'st-pending'}">${stLabel[l.status]||l.status}</span>
+      </div>
+    </div>
+    <div class="approval-chain">
+      ${chainDot(l.manager_action,'Manager')}
+      <span class="chain-arrow">→</span>
+      ${chainDot(l.hr_action,'HR')}
+      <span class="chain-arrow">→</span>
+      ${chainDot(l.admin_action,'Admin')}
+      ${l.status==='disbursed'?'<span class="chain-arrow">→</span><div class="chain-step"><div class="chain-dot done">₹</div><span style="color:#64748b;font-size:.75rem">Disbursed</span></div>':''}
+    </div>
+    ${l.purpose?`<div style="font-size:.79rem;color:#64748b;margin-top:10px;padding-top:10px;border-top:1px solid #f1f5f9">📝 ${l.purpose}</div>`:''}
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+      <button class="btn-outline" style="padding:6px 14px;font-size:.78rem" onclick="viewSchedule(${l.loan_id})">📅 Schedule</button>
+      ${isAdmin&&l.status==='pending'&&l.manager_action==='approved'&&l.hr_action==='approved'?`<button class="btn-primary" style="padding:6px 14px;font-size:.78rem" onclick="openReview(${l.loan_id},'admin-approve','Final Approval')">✅ Final Approve</button>`:''}
+      ${isAdmin&&l.status==='pending'&&l.manager_action==='pending'?`<button class="btn-primary" style="padding:6px 14px;font-size:.78rem" onclick="openReview(${l.loan_id},'manager-review','Manager Review')">Review (Manager)</button>`:''}
+      ${isAdmin&&l.status==='approved'&&l.admin_action==='approved'?`<button class="btn-primary" style="padding:6px 14px;font-size:.78rem" onclick="disburseLoan(${l.loan_id})">💸 Disburse</button>`:''}
+    </div>
+  </div>`;
+}
+
+async function loadMyLoans(){
+  const el=document.getElementById('myLoansList');
+  el.innerHTML='<div style="color:#94a3b8">Loading…</div>';
+  const r=await authFetch('/loans/my');
+  const d=await r.json();
+  if(!r.ok||!d.length){el.innerHTML='<div style="color:#94a3b8;text-align:center;padding:40px">No loans found. <a href="#" onclick="switchTab(\'apply\',document.querySelector(\'.tab-btn\'));return false">Apply for one →</a></div>';return;}
+  el.innerHTML=d.map(l=>renderLoan(l)).join('');
+}
+
+async function loadAllLoans(){
+  const el=document.getElementById('allLoansList');
+  el.innerHTML='<div style="color:#94a3b8">Loading…</div>';
+  const r=await authFetch('/loans/');
+  const d=await r.json();
+  if(!r.ok||!d.length){el.innerHTML='<div style="color:#94a3b8">No loan applications found.</div>';return;}
+  el.innerHTML=d.map(l=>renderLoan(l,true)).join('');
+}
+
+async function viewSchedule(id){
+  document.getElementById('schedContent').innerHTML='<div style="color:#94a3b8">Loading schedule…</div>';
+  document.getElementById('schedModal').classList.add('open');
+  const r=await authFetch(`/loans/${id}/repayments/my`);
+  const d=await r.json();
+  if(!r.ok||!d.length){document.getElementById('schedContent').innerHTML='<div style="color:#94a3b8">Schedule not available yet.</div>';return;}
+  document.getElementById('schedContent').innerHTML=`
+    <table class="schedule-table">
+      <thead><tr><th>#</th><th>Due Date</th><th>Principal</th><th>Interest</th><th>EMI</th><th>Status</th></tr></thead>
+      <tbody>${d.map(row=>`<tr>
+        <td>${row.installment_no}</td>
+        <td>${new Date(row.due_date).toLocaleDateString()}</td>
+        <td>${fmt(row.principal_comp||0)}</td>
+        <td>${fmt(row.interest_comp||0)}</td>
+        <td style="font-weight:700">${fmt(row.emi_amount||0)}</td>
+        <td class="${row.status}">${row.status.toUpperCase()}</td>
+      </tr>`).join('')}</tbody>
+    </table>`;
+}
+
+function openReview(id,endpoint,title){
+  document.getElementById('reviewLoanId').value=id;
+  document.getElementById('reviewEndpoint').value=endpoint;
+  document.getElementById('reviewTitle').textContent=title;
+  document.getElementById('reviewRemarks').value='';
+  document.getElementById('reviewModal').classList.add('open');
+}
+
+async function submitReview(action){
+  const id=document.getElementById('reviewLoanId').value;
+  const ep=document.getElementById('reviewEndpoint').value;
+  const remarks=document.getElementById('reviewRemarks').value;
+  const r=await authFetch(`/loans/${id}/${ep}`,{method:'PATCH',body:JSON.stringify({action,remarks})});
+  const d=await r.json();
+  if(r.ok){toast('✅ '+d.message);document.getElementById('reviewModal').classList.remove('open');loadAllLoans();}
+  else toast(d.message||'Error',false);
+}
+
+async function disburseLoan(id){
+  if(!confirm('Confirm loan disbursal? This is irreversible.')) return;
+  const r=await authFetch(`/loans/${id}/disburse`,{method:'POST',body:JSON.stringify({disbursal_ref:'REF-'+Date.now()})});
+  const d=await r.json();
+  r.ok?toast('💸 Loan disbursed!'):toast(d.message||'Error',false);
+  loadAllLoans();
+}
+
+updateCalc();
+checkEligibility();
+</script>
+</body>
+</html>

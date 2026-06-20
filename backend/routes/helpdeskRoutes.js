@@ -1,0 +1,12 @@
+const router=require('express').Router(),ctrl=require('../controllers/helpdeskController');
+const protect=require('../middleware/authMiddleware');
+const {staffOrAbove}=require('../middleware/authMiddleware');
+const audit=require('../middleware/auditMiddleware');
+router.get('/stats',protect,staffOrAbove,ctrl.getStats);
+router.get('/my',protect,ctrl.getMyTickets);
+router.get('/',protect,staffOrAbove,ctrl.getAllTickets);
+router.post('/',protect,audit('CREATE_TICKET','helpdesk_tickets'),ctrl.create);
+router.patch('/:id',protect,staffOrAbove,audit('UPDATE_TICKET','helpdesk_tickets'),ctrl.update);
+router.get('/:id/comments',protect,ctrl.getComments);
+router.post('/:id/comments',protect,ctrl.addComment);
+module.exports=router;

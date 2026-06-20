@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Onboarding – Workforce Intelligence</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+body{background:#f0f4ff}
+.page{max-width:960px;margin:0 auto;padding:24px}
+.hero{background:linear-gradient(135deg,#2563eb,#1d4ed8);border-radius:16px;padding:28px;color:#fff;margin-bottom:20px}
+.hero h2{font-size:1.3rem;font-weight:900;margin-bottom:6px}
+.hero p{font-size:.87rem;color:#bfdbfe;margin-bottom:20px}
+.hero-stats{display:flex;gap:24px;flex-wrap:wrap}
+.hs{text-align:center}
+.hs-val{font-size:1.8rem;font-weight:900}
+.hs-lbl{font-size:.72rem;color:#93c5fd;font-weight:700;margin-top:2px}
+.progress-ring-wrap{position:relative;width:80px;height:80px;flex-shrink:0}
+.progress-ring-wrap svg{transform:rotate(-90deg)}
+.ring-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:900;color:#fff}
+.tab-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;background:#f1f5f9;padding:8px;border-radius:14px}
+.tab-btn{padding:8px 18px;border:none;border-radius:10px;cursor:pointer;font-size:.85rem;font-weight:600;background:transparent;color:#64748b;transition:all .2s}
+.tab-btn.active{background:#fff;color:#2563eb;box-shadow:0 2px 8px rgba(37,99,235,.15)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+.task-section{margin-bottom:24px}
+.section-header{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid #e2e8f0}
+.section-icon{font-size:1.3rem}
+.section-title{font-size:.9rem;font-weight:800;color:#1e293b}
+.section-count{font-size:.75rem;color:#94a3b8;font-weight:600}
+.task-item{border:1.5px solid #e2e8f0;border-radius:10px;padding:14px 16px;margin-bottom:8px;background:#fff;display:flex;align-items:flex-start;gap:14px;transition:all .2s}
+.task-item:hover{border-color:#2563eb}
+.task-item.completed{border-color:#86efac;background:#f0fdf4;opacity:.85}
+.task-item.in_progress{border-color:#93c5fd;background:#eff6ff}
+.task-check{width:22px;height:22px;border-radius:6px;border:2px solid #e2e8f0;flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;margin-top:1px}
+.task-check.done{background:#16a34a;border-color:#16a34a;color:#fff;font-size:.85rem}
+.task-check.inprog{background:#2563eb;border-color:#2563eb;color:#fff;font-size:.75rem}
+.task-title{font-weight:700;font-size:.88rem;color:#1e293b;margin-bottom:2px}
+.task-desc{font-size:.78rem;color:#64748b;line-height:1.5}
+.task-meta{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.task-day{font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:999px;background:#eff6ff;color:#2563eb}
+.task-assignee{font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:999px;background:#f1f5f9;color:#475569}
+.mandatory-tag{font-size:.68rem;font-weight:800;padding:2px 7px;border-radius:999px;background:#fee2e2;color:#dc2626}
+.task-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.btn-start{background:#2563eb;color:#fff;border:none;padding:5px 14px;border-radius:7px;font-size:.75rem;font-weight:700;cursor:pointer}
+.btn-done{background:#16a34a;color:#fff;border:none;padding:5px 14px;border-radius:7px;font-size:.75rem;font-weight:700;cursor:pointer}
+.btn-skip{background:#f1f5f9;color:#64748b;border:1.5px solid #e2e8f0;padding:5px 12px;border-radius:7px;font-size:.75rem;font-weight:700;cursor:pointer}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.07);padding:22px;margin-bottom:16px;color:#1e293b}
+.team-onboard-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid #f1f5f9;font-size:.82rem}
+.team-onboard-row:last-child{border:none}
+.emp-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;font-size:.82rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mini-bar{flex:1;height:7px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin:0 10px}
+.mini-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#2563eb,#7c3aed)}
+.toast{position:fixed;bottom:24px;right:24px;background:#1e293b;color:#fff;padding:12px 22px;border-radius:12px;font-size:.87rem;font-weight:600;z-index:9999;transform:translateY(80px);opacity:0;transition:all .3s}
+.toast.show{transform:translateY(0);opacity:1}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-brand">⚡ Workforce Intelligence</div>
+  <div class="nav-info">
+    <a href="employee-dashboard.html" class="btn btn-sm btn-outline">← Dashboard</a>
+    <span id="userName" class="nav-user"></span>
+    <button onclick="logout()" class="btn btn-sm btn-outline">Logout</button>
+  </div>
+</nav>
+<div class="page">
+  <div id="heroWrap" style="margin-bottom:20px">
+    <div class="hero">
+      <h2>👋 Welcome to TechCorp! Let's get you set up.</h2>
+      <p>Complete these onboarding tasks to get fully set up. Your manager and HR are here to help.</p>
+      <div class="hero-stats" id="heroStats">
+        <div class="hs"><div class="hs-val" id="hs-done">–</div><div class="hs-lbl">Completed</div></div>
+        <div class="hs"><div class="hs-val" id="hs-total">–</div><div class="hs-lbl">Total Tasks</div></div>
+        <div class="hs"><div class="hs-val" id="hs-pct">–</div><div class="hs-lbl">Progress</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('checklist',this)">✅ My Checklist</button>
+    <button class="tab-btn" id="teamTab" style="display:none" onclick="switchTab('team',this)">👥 Team Onboarding</button>
+  </div>
+  <div id="tab-checklist" class="tab-panel active">
+    <div id="checklistContent"><div style="color:#94a3b8;text-align:center;padding:40px">Loading your onboarding checklist…</div></div>
+  </div>
+  <div id="tab-team" class="tab-panel">
+    <div class="card">
+      <h3 style="font-size:.95rem;font-weight:800;margin-bottom:14px">👥 New Joiners (Last 90 Days)</h3>
+      <div id="teamList"><div style="color:#94a3b8">Loading…</div></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const API='http://localhost:5000/api';
+let token=localStorage.getItem('token'),role=parseInt(localStorage.getItem('role_id')||'2');
+if(!token)location.href='login.html';
+document.getElementById('userName').textContent=localStorage.getItem('full_name')||'User';
+if([1,3,4].includes(role))document.getElementById('teamTab').style.display='';
+function logout(){localStorage.clear();location.href='login.html';}
+function authFetch(url,opts={}){opts.headers={...(opts.headers||{}),Authorization:'Bearer '+token,'Content-Type':'application/json'};return fetch(API+url,opts);}
+function toast(msg,ok=true){const t=document.getElementById('toast');t.textContent=msg;t.style.background=ok?'#16a34a':'#dc2626';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+function switchTab(id,btn){document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));document.getElementById('tab-'+id).classList.add('active');btn.classList.add('active');if(id==='team')loadTeam();}
+const catGroups={document:{icon:'📄',title:'Document Submission'},it_setup:{icon:'💻',title:'IT Setup'},training:{icon:'📚',title:'Training'},meet:{icon:'🤝',title:'Meetings & Introductions'},hr_process:{icon:'👥',title:'HR Processes'},policy:{icon:'📋',title:'Policy Reading'}};
+const assigneeColors={employee:'#2563eb',hr:'#be185d',it:'#7c3aed',manager:'#16a34a',admin:'#dc2626'};
+async function loadChecklist(){
+  try{
+    const r=await authFetch('/onboarding/my');const d=await r.json();
+    document.getElementById('hs-done').textContent=d.completed||0;
+    document.getElementById('hs-total').textContent=d.total||0;
+    document.getElementById('hs-pct').textContent=(d.progress_pct||0)+'%';
+    if(!d.tasks||!d.tasks.length){document.getElementById('checklistContent').innerHTML='<div style="color:#94a3b8;text-align:center;padding:40px">🎉 All onboarding tasks complete! Welcome to the team.</div>';return;}
+    // Group by category
+    const grouped={};
+    for(const t of d.tasks){if(!grouped[t.category])grouped[t.category]=[];grouped[t.category].push(t);}
+    const el=document.getElementById('checklistContent');
+    el.innerHTML=Object.entries(grouped).map(([cat,tasks])=>{
+      const g=catGroups[cat]||{icon:'📋',title:cat};
+      const done=tasks.filter(t=>t.status==='completed').length;
+      return`<div class="task-section">
+        <div class="section-header"><span class="section-icon">${g.icon}</span><span class="section-title">${g.title}</span><span class="section-count">${done}/${tasks.length}</span></div>
+        ${tasks.map(t=>`<div class="task-item ${t.status}" id="ti-${t.task_id}">
+          <div class="task-check ${t.status==='completed'?'done':t.status==='in_progress'?'inprog':''}" onclick="cycleTask(${t.task_id},'${t.status}')">
+            ${t.status==='completed'?'✓':t.status==='in_progress'?'▶':''}
+          </div>
+          <div style="flex:1">
+            <div class="task-title">${t.title}${t.is_mandatory?'<span class="mandatory-tag" style="margin-left:6px">Required</span>':''}</div>
+            ${t.description?`<div class="task-desc">${t.description}</div>`:''}
+            <div class="task-meta">
+              <span class="task-day">Day ${t.due_day}</span>
+              <span class="task-assignee" style="color:${assigneeColors[t.assigned_to]||'#475569'}">@${t.assigned_to}</span>
+              ${t.status!=='completed'?`<span style="color:#94a3b8;font-size:.7rem">${t.status.replace('_',' ')}</span>`:'<span style="color:#16a34a;font-size:.7rem;font-weight:700">✓ Done</span>'}
+            </div>
+            ${t.status==='pending'?`<div class="task-actions"><button class="btn-start" onclick="updateTask(${t.task_id},'in_progress')">▶ Start</button><button class="btn-skip" onclick="updateTask(${t.task_id},'skipped')">Skip</button></div>`:''}
+            ${t.status==='in_progress'?`<div class="task-actions"><button class="btn-done" onclick="updateTask(${t.task_id},'completed')">✓ Mark Done</button></div>`:''}
+          </div>
+        </div>`).join('')}
+      </div>`;
+    }).join('');
+  }catch(e){document.getElementById('checklistContent').innerHTML='<div style="color:#dc2626;text-align:center;padding:40px">Error loading checklist</div>';}
+}
+async function updateTask(taskId,status){
+  const r=await authFetch(`/onboarding/task/${taskId}`,{method:'PATCH',body:JSON.stringify({status})});
+  if(r.ok){toast(status==='completed'?'✅ Task completed!':status==='in_progress'?'▶ Task started':'Task updated');loadChecklist();}
+  else toast('Error updating task',false);
+}
+function cycleTask(taskId,current){
+  const next={pending:'in_progress',in_progress:'completed',completed:'pending',skipped:'pending'}[current]||'in_progress';
+  updateTask(taskId,next);
+}
+async function loadTeam(){
+  const el=document.getElementById('teamList');
+  try{
+    const r=await authFetch('/onboarding/team');const d=await r.json();
+    if(!d.length){el.innerHTML='<div style="color:#94a3b8">No new joiners in the last 90 days.</div>';return;}
+    el.innerHTML=d.map(e=>`<div class="team-onboard-row">
+      <div class="emp-avatar">${e.full_name.charAt(0)}</div>
+      <div style="flex:1;min-width:120px"><div style="font-weight:700;font-size:.85rem;color:#1e293b">${e.full_name}</div><div style="font-size:.72rem;color:#64748b">Joined ${new Date(e.created_at).toLocaleDateString()}</div></div>
+      <div class="mini-bar"><div class="mini-fill" style="width:${e.pct}%"></div></div>
+      <div style="font-weight:800;color:#2563eb;font-size:.85rem;min-width:36px;text-align:right">${e.pct}%</div>
+      <div style="font-size:.72rem;color:#64748b;min-width:50px;text-align:right">${e.done||0}/${e.total_tasks||0}</div>
+    </div>`).join('');
+  }catch(e){el.innerHTML='<div style="color:#dc2626">Error loading team</div>';}
+}
+loadChecklist();
+</script>
+</body>
+</html>

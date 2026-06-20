@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Career Roadmap – Workforce Intelligence</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.07);padding:22px;margin-bottom:16px;color:#1e293b}
+.card h3{font-size:.95rem;font-weight:800;margin-bottom:16px;color:#1e293b}
+.hero{background:linear-gradient(135deg,#4f46e5,#7c3aed,#2563eb);border-radius:16px;padding:28px;color:#fff;margin-bottom:20px}
+.hero h2{font-size:1.3rem;font-weight:900;margin-bottom:6px}
+.hero p{font-size:.87rem;color:#c7d2fe;margin-bottom:20px}
+.ai-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);padding:5px 14px;border-radius:999px;font-size:.75rem;font-weight:700;margin-bottom:12px}
+.roadmap-track{display:flex;flex-direction:column;gap:0;position:relative;padding-left:40px}
+.roadmap-track::before{content:'';position:absolute;left:16px;top:0;bottom:0;width:3px;background:linear-gradient(180deg,#2563eb,#7c3aed,#16a34a)}
+.rm-node{position:relative;margin-bottom:24px}
+.rm-dot{position:absolute;left:-32px;top:8px;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:900;border:3px solid #fff;z-index:1}
+.rm-dot.done{background:#16a34a;box-shadow:0 0 0 4px rgba(22,163,74,.2)}
+.rm-dot.current{background:#2563eb;box-shadow:0 0 0 6px rgba(37,99,235,.25);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 6px rgba(37,99,235,.25)}50%{box-shadow:0 0 0 10px rgba(37,99,235,.1)}}
+.rm-dot.next{background:#e2e8f0}
+.rm-dot.future{background:#f1f5f9;border-color:#e2e8f0}
+.rm-card{background:#fff;border:1.5px solid #e2e8f0;border-radius:12px;padding:16px;transition:all .2s}
+.rm-card:hover{border-color:#2563eb;box-shadow:0 4px 14px rgba(37,99,235,.1)}
+.rm-card.done-card{border-color:#86efac;background:#f0fdf4}
+.rm-card.current-card{border-color:#2563eb;background:#eff6ff;box-shadow:0 4px 14px rgba(37,99,235,.12)}
+.rm-card.next-card{border-color:#c4b5fd;background:#f5f3ff}
+.rm-level{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.rm-title{font-size:.92rem;font-weight:800;color:#1e293b;margin-bottom:4px}
+.rm-time{font-size:.74rem;color:#64748b;margin-bottom:8px}
+.skill-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.skill-tag{font-size:.68rem;font-weight:700;padding:3px 9px;border-radius:999px;background:#f1f5f9;color:#475569;border:1px solid #e2e8f0}
+.skill-tag.learned{background:#dcfce7;color:#15803d;border-color:#86efac}
+.skill-tag.learning{background:#dbeafe;color:#1d4ed8;border-color:#93c5fd}
+.skill-tag.needed{background:#fef9c3;color:#854d0e;border-color:#fde047}
+.progress-ring{display:inline-block;width:60px;height:60px;position:relative;flex-shrink:0}
+.progress-ring svg{transform:rotate(-90deg)}
+.progress-ring-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:900;color:#2563eb}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ai-insight{background:linear-gradient(135deg,#1e1b4b,#312e81);border-radius:12px;padding:16px;color:#fff;margin-bottom:12px;display:flex;gap:12px;align-items:flex-start}
+.ai-insight-icon{font-size:1.4rem;flex-shrink:0}
+.ai-insight-text{font-size:.82rem;color:#c7d2fe;line-height:1.6}
+.ai-insight-title{font-weight:800;color:#fff;margin-bottom:4px;font-size:.85rem}
+.succession-card{border:1.5px solid #e2e8f0;border-radius:10px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:14px;background:#f8fafc}
+.succ-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.95rem;font-weight:900;color:#fff;flex-shrink:0}
+.succ-readiness{font-size:.7rem;font-weight:700;padding:3px 9px;border-radius:999px;margin-top:4px;display:inline-block}
+.sr-ready{background:#dcfce7;color:#15803d}
+.sr-developing{background:#fef9c3;color:#854d0e}
+.sr-early{background:#fee2e2;color:#991b1b}
+.tab-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;background:#f1f5f9;padding:8px;border-radius:14px}
+.tab-btn{padding:8px 18px;border:none;border-radius:10px;cursor:pointer;font-size:.85rem;font-weight:600;background:transparent;color:#64748b;transition:all .2s}
+.tab-btn.active{background:#fff;color:#7c3aed;box-shadow:0 2px 8px rgba(124,58,237,.15)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-brand">⚡ Workforce Intelligence</div>
+  <div class="nav-info">
+    <a href="employee-dashboard.html" class="btn btn-sm btn-outline">← Dashboard</a>
+    <span id="userName" class="nav-user"></span>
+    <button onclick="logout()" class="btn btn-sm btn-outline">Logout</button>
+  </div>
+</nav>
+
+<div style="max-width:1000px;margin:0 auto;padding:24px">
+  <div class="hero">
+    <div class="ai-badge">🤖 AI-Powered Career Intelligence</div>
+    <h2>Your Career Roadmap</h2>
+    <p>Personalised path to your next promotion · Skills to acquire · Timeline prediction</p>
+    <div style="display:flex;gap:20px;flex-wrap:wrap">
+      <div><div style="font-size:1.6rem;font-weight:900">L4 → L6</div><div style="font-size:.75rem;color:#c7d2fe">Current → Target in 2 yrs</div></div>
+      <div><div style="font-size:1.6rem;font-weight:900">84%</div><div style="font-size:.75rem;color:#c7d2fe">Readiness Score</div></div>
+      <div><div style="font-size:1.6rem;font-weight:900">8</div><div style="font-size:.75rem;color:#c7d2fe">Skills to Acquire</div></div>
+      <div><div style="font-size:1.6rem;font-weight:900">~18 mo</div><div style="font-size:.75rem;color:#c7d2fe">To Next Promotion</div></div>
+    </div>
+  </div>
+
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('roadmap',this)">🗺️ My Roadmap</button>
+    <button class="tab-btn" onclick="switchTab('ai',this)">🤖 AI Insights</button>
+    <button class="tab-btn" onclick="switchTab('succession',this)" id="succTab" style="display:none">👑 Succession Planning</button>
+  </div>
+
+  <!-- ROADMAP TAB -->
+  <div id="tab-roadmap" class="tab-panel active">
+    <div class="g2" style="margin-bottom:16px">
+      <div class="card">
+        <h3>📊 Promotion Readiness</h3>
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px">
+          <div class="progress-ring">
+            <svg width="60" height="60" viewBox="0 0 60 60">
+              <circle cx="30" cy="30" r="24" fill="none" stroke="#e2e8f0" stroke-width="6"/>
+              <circle cx="30" cy="30" r="24" fill="none" stroke="#2563eb" stroke-width="6"
+                stroke-dasharray="150.8" stroke-dashoffset="24" stroke-linecap="round"/>
+            </svg>
+            <div class="progress-ring-center">84%</div>
+          </div>
+          <div>
+            <div style="font-weight:800;color:#1e293b">Almost Ready</div>
+            <div style="font-size:.78rem;color:#64748b;margin-top:3px">For promotion to L5 Senior Developer</div>
+            <div style="font-size:.75rem;color:#2563eb;font-weight:700;margin-top:4px">Expected: Dec 2025</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div><div style="display:flex;justify-content:space-between;font-size:.76rem;color:#64748b;margin-bottom:3px"><span>Technical Skills</span><span style="font-weight:700;color:#16a34a">92%</span></div><div style="height:6px;background:#e2e8f0;border-radius:999px;overflow:hidden"><div style="width:92%;height:100%;background:#16a34a;border-radius:999px"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:.76rem;color:#64748b;margin-bottom:3px"><span>Leadership</span><span style="font-weight:700;color:#2563eb">78%</span></div><div style="height:6px;background:#e2e8f0;border-radius:999px;overflow:hidden"><div style="width:78%;height:100%;background:#2563eb;border-radius:999px"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:.76rem;color:#64748b;margin-bottom:3px"><span>Project Delivery</span><span style="font-weight:700;color:#7c3aed">85%</span></div><div style="height:6px;background:#e2e8f0;border-radius:999px;overflow:hidden"><div style="width:85%;height:100%;background:#7c3aed;border-radius:999px"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:.76rem;color:#64748b;margin-bottom:3px"><span>Mentoring</span><span style="font-weight:700;color:#ea580c">60%</span></div><div style="height:6px;background:#e2e8f0;border-radius:999px;overflow:hidden"><div style="width:60%;height:100%;background:#ea580c;border-radius:999px"></div></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>🎯 Skills Gap Analysis</h3>
+        <div style="margin-bottom:12px;font-size:.8rem;color:#64748b">Skills needed to reach L6 Architect</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#f0fdf4;border-radius:8px;font-size:.8rem"><span>✅ React / TypeScript</span><span style="font-weight:700;color:#16a34a">Expert</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#f0fdf4;border-radius:8px;font-size:.8rem"><span>✅ Node.js / Express</span><span style="font-weight:700;color:#16a34a">Advanced</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#dbeafe;border-radius:8px;font-size:.8rem"><span>🔵 System Design</span><span style="font-weight:700;color:#2563eb">Learning</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#fef9c3;border-radius:8px;font-size:.8rem"><span>⚠️ Kubernetes</span><span style="font-weight:700;color:#854d0e">Needed</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#fef9c3;border-radius:8px;font-size:.8rem"><span>⚠️ AWS Solutions Architect</span><span style="font-weight:700;color:#854d0e">Needed</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#fee2e2;border-radius:8px;font-size:.8rem"><span>❌ Technical Leadership</span><span style="font-weight:700;color:#dc2626">Gap</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Roadmap Timeline -->
+    <div class="card">
+      <h3>🗺️ Career Progression Path</h3>
+      <div class="roadmap-track">
+        <div class="rm-node">
+          <div class="rm-dot done">✓</div>
+          <div class="rm-card done-card">
+            <div class="rm-level" style="color:#16a34a">L1–L2 · Completed</div>
+            <div class="rm-title">Trainee → Junior Developer</div>
+            <div class="rm-time">📅 Jun 2020 – Mar 2022 · 1.8 years</div>
+            <div class="skill-tags">
+              <span class="skill-tag learned">HTML/CSS</span><span class="skill-tag learned">JavaScript</span><span class="skill-tag learned">Git</span><span class="skill-tag learned">React Basics</span>
+            </div>
+          </div>
+        </div>
+        <div class="rm-node">
+          <div class="rm-dot done">✓</div>
+          <div class="rm-card done-card">
+            <div class="rm-level" style="color:#16a34a">L3 · Completed</div>
+            <div class="rm-title">Frontend Developer</div>
+            <div class="rm-time">📅 Apr 2022 – Dec 2023 · 1.8 years</div>
+            <div class="skill-tags">
+              <span class="skill-tag learned">React Advanced</span><span class="skill-tag learned">TypeScript</span><span class="skill-tag learned">REST APIs</span><span class="skill-tag learned">Unit Testing</span>
+            </div>
+          </div>
+        </div>
+        <div class="rm-node">
+          <div class="rm-dot current">●</div>
+          <div class="rm-card current-card">
+            <div class="rm-level" style="color:#2563eb">L4 · Current Role</div>
+            <div class="rm-title">Senior Frontend Developer</div>
+            <div class="rm-time">📅 Jan 2024 – Present · 1.5 years · Target exit: Dec 2025</div>
+            <div class="skill-tags">
+              <span class="skill-tag learned">React Expert</span><span class="skill-tag learned">Performance Opt.</span><span class="skill-tag learning">System Design</span><span class="skill-tag needed">Kubernetes</span><span class="skill-tag needed">AWS</span>
+            </div>
+          </div>
+        </div>
+        <div class="rm-node">
+          <div class="rm-dot next" style="background:#7c3aed"></div>
+          <div class="rm-card next-card">
+            <div class="rm-level" style="color:#7c3aed">L5 · Next Target</div>
+            <div class="rm-title">Lead Frontend Engineer</div>
+            <div class="rm-time">🎯 Target: Jan 2026 · Est. +18 months</div>
+            <div style="font-size:.78rem;color:#64748b;margin-top:4px;margin-bottom:8px">Requirements: Lead 2+ projects, mentor 3 juniors, achieve AWS certification</div>
+            <div class="skill-tags">
+              <span class="skill-tag needed">Team Leadership</span><span class="skill-tag needed">AWS Certified</span><span class="skill-tag needed">Architecture</span><span class="skill-tag needed">Mentoring</span>
+            </div>
+          </div>
+        </div>
+        <div class="rm-node">
+          <div class="rm-dot future"></div>
+          <div class="rm-card" style="opacity:.65">
+            <div class="rm-level" style="color:#94a3b8">L6 · Future</div>
+            <div class="rm-title">Frontend Architect / Principal Engineer</div>
+            <div class="rm-time">🔮 Est: 2027–2028 · +3–4 years from now</div>
+            <div class="skill-tags">
+              <span class="skill-tag">Org-wide Impact</span><span class="skill-tag">Tech Strategy</span><span class="skill-tag">Cross-team Leadership</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI INSIGHTS TAB -->
+  <div id="tab-ai" class="tab-panel">
+    <div class="card">
+      <h3>🤖 AI Career Recommendations</h3>
+      <div class="ai-insight">
+        <div class="ai-insight-icon">🚀</div>
+        <div><div class="ai-insight-title">Fastest Path to Promotion</div><div class="ai-insight-text">Based on your profile, completing the AWS Solutions Architect certification in the next 3 months would increase your promotion readiness from 84% to 94% and could accelerate your timeline by 6 months.</div></div>
+      </div>
+      <div class="ai-insight">
+        <div class="ai-insight-icon">⚠️</div>
+        <div><div class="ai-insight-title">Attrition Risk Alert</div><div class="ai-insight-text">Employees at L4 with 1.5+ years tenure and no salary revision in 12 months have a 34% higher attrition probability. A salary revision is recommended before your 2-year anniversary in January 2026.</div></div>
+      </div>
+      <div class="ai-insight">
+        <div class="ai-insight-icon">🎯</div>
+        <div><div class="ai-insight-title">Skill Investment Priority</div><div class="ai-insight-text">Market data shows System Design + Kubernetes skills command 28% higher compensation at L5 level. These skills have 89% retention rate among engineers who learned them in-role versus externally.</div></div>
+      </div>
+      <div class="ai-insight">
+        <div class="ai-insight-icon">👥</div>
+        <div><div class="ai-insight-title">Mentoring Opportunity</div><div class="ai-insight-text">You have 3 L2 engineers on your current project. Formally mentoring them would fulfill 60% of the "mentoring" criterion for L5 promotion. Suggest requesting a mentoring assignment from your manager.</div></div>
+      </div>
+      <div class="ai-insight">
+        <div class="ai-insight-icon">📜</div>
+        <div><div class="ai-insight-title">Certification Roadmap</div><div class="ai-insight-text">Recommended order: (1) AWS Cloud Practitioner [1 mo] → (2) AWS Solutions Architect Associate [2 mo] → (3) Certified Kubernetes Administrator [3 mo]. Company reimburses up to ₹25,000/year for certifications.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUCCESSION TAB (Admin/HR) -->
+  <div id="tab-succession" class="tab-panel">
+    <div class="card">
+      <h3>👑 Succession Planning — Engineering Manager Role</h3>
+      <p style="font-size:.82rem;color:#64748b;margin-bottom:16px">Identifying high-potential employees ready to step into leadership roles</p>
+      <div class="succession-card">
+        <div class="succ-avatar" style="background:linear-gradient(135deg,#f59e0b,#d97706)">A</div>
+        <div style="flex:1">
+          <div style="font-weight:800;font-size:.9rem;color:#1e293b">Arjun Patel <span style="font-size:.7rem;color:#64748b;font-weight:400">· L5 Lead Engineer</span></div>
+          <div style="font-size:.76rem;color:#64748b;margin-top:2px">4.2 yrs tenure · Performance avg: 94% · 3 projects led</div>
+          <span class="succ-readiness sr-ready">✅ Ready Now</span>
+        </div>
+        <div style="text-align:right"><div style="font-size:1.2rem;font-weight:900;color:#2563eb">96%</div><div style="font-size:.68rem;color:#64748b">Readiness</div></div>
+      </div>
+      <div class="succession-card">
+        <div class="succ-avatar" style="background:linear-gradient(135deg,#6366f1,#7c3aed)">S</div>
+        <div style="flex:1">
+          <div style="font-weight:800;font-size:.9rem;color:#1e293b">Sneha Reddy <span style="font-size:.7rem;color:#64748b;font-weight:400">· L4 Senior Engineer</span></div>
+          <div style="font-size:.76rem;color:#64748b;margin-top:2px">3.1 yrs tenure · Performance avg: 89% · 1 project led</div>
+          <span class="succ-readiness sr-developing">🔄 Developing (12 months)</span>
+        </div>
+        <div style="text-align:right"><div style="font-size:1.2rem;font-weight:900;color:#7c3aed">74%</div><div style="font-size:.68rem;color:#64748b">Readiness</div></div>
+      </div>
+      <div class="succession-card">
+        <div class="succ-avatar" style="background:linear-gradient(135deg,#10b981,#059669)">P</div>
+        <div style="flex:1">
+          <div style="font-weight:800;font-size:.9rem;color:#1e293b">Priya Nair <span style="font-size:.7rem;color:#64748b;font-weight:400">· L4 Senior Engineer</span></div>
+          <div style="font-size:.76rem;color:#64748b;margin-top:2px">2.4 yrs tenure · Performance avg: 92% · High potential</div>
+          <span class="succ-readiness sr-early">🌱 Early Pipeline (24 months)</span>
+        </div>
+        <div style="text-align:right"><div style="font-size:1.2rem;font-weight:900;color:#16a34a">61%</div><div style="font-size:.68rem;color:#64748b">Readiness</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let token=localStorage.getItem('token');
+let role=parseInt(localStorage.getItem('role_id')||'2');
+if(!token)location.href='login.html';
+document.getElementById('userName').textContent=localStorage.getItem('full_name')||'User';
+if([1,3,4].includes(role))document.getElementById('succTab').style.display='';
+function logout(){localStorage.clear();location.href='login.html';}
+function switchTab(id,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');btn.classList.add('active');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Career & Grades – Workforce Intelligence</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+.tab-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;background:#f1f5f9;padding:8px;border-radius:14px}
+.tab-btn{padding:8px 18px;border:none;border-radius:10px;cursor:pointer;font-size:.85rem;font-weight:600;background:transparent;color:#64748b;transition:all .2s}
+.tab-btn.active{background:#fff;color:#2563eb;box-shadow:0 2px 8px rgba(37,99,235,.15)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.07);padding:24px;margin-bottom:20px;color:#1e293b}
+.card h3{font-size:.95rem;font-weight:800;margin-bottom:16px;color:#1e293b}
+.grade-badge{display:inline-flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:50%;font-size:1.5rem;font-weight:900;margin-right:16px;flex-shrink:0}
+.grade-hero{background:linear-gradient(135deg,#1e3a8a,#2563eb);border-radius:16px;padding:24px;color:#fff;margin-bottom:20px;display:flex;align-items:center;flex-wrap:wrap;gap:16px}
+.grade-info h2{font-size:1.3rem;font-weight:900;margin-bottom:4px}
+.grade-info p{font-size:.85rem;color:#bfdbfe;margin-top:2px}
+.level-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:10px;margin-bottom:16px}
+.level-card{border:2px solid #e2e8f0;border-radius:10px;padding:10px;text-align:center;background:#f8fafc}
+.level-card.current{border-color:#2563eb;background:#dbeafe}
+.level-card.achieved{border-color:#16a34a;background:#dcfce7}
+.lv{font-size:1rem;font-weight:900;color:#1e293b}
+.lv-name{font-size:.65rem;color:#64748b;margin-top:3px}
+.skill-category{margin-bottom:20px}
+.skill-cat-title{font-size:.78rem;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px}
+.skill-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.skill-item{border:1.5px solid #e2e8f0;border-radius:10px;padding:12px;background:#f8fafc;cursor:pointer}
+.skill-item:hover{border-color:#2563eb;background:#fff}
+.skill-name{font-weight:700;font-size:.84rem;color:#1e293b;margin-bottom:6px}
+.proficiency-bar{height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;margin-bottom:4px}
+.prof-fill{height:100%;border-radius:3px;background:#2563eb;transition:width .4s}
+.prof-label{font-size:.68rem;color:#64748b;font-weight:600}
+.prof-verified{font-size:.68rem;color:#16a34a;font-weight:700}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.form-group label{font-size:.82rem;font-weight:600;color:#475569;display:block;margin-bottom:5px}
+.sim-input,.sim-select,.sim-textarea{width:100%;padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:.87rem;background:#f8fafc;font-family:inherit;color:#1e293b}
+.sim-input:focus,.sim-select:focus,.sim-textarea:focus{outline:none;border-color:#2563eb;background:#fff}
+.sim-textarea{resize:vertical;height:80px}
+.btn-primary{background:#2563eb;color:#fff;border:none;padding:10px 24px;border-radius:10px;font-size:.87rem;font-weight:700;cursor:pointer}
+.btn-outline{border:1.5px solid #2563eb;color:#2563eb;background:#fff;padding:10px 20px;border-radius:10px;font-size:.87rem;font-weight:700;cursor:pointer}
+.btn-sm{padding:6px 14px;font-size:.78rem;border-radius:8px}
+.promo-card{border:1.5px solid #e2e8f0;border-radius:12px;padding:16px;margin-bottom:10px;background:#f8fafc}
+.promo-card:hover{border-color:#2563eb}
+.cert-card{border:1.5px solid #e2e8f0;border-radius:10px;padding:14px;display:flex;align-items:center;gap:14px;margin-bottom:8px;background:#f8fafc}
+.cert-icon{font-size:2rem;flex-shrink:0}
+.cert-name{font-weight:700;font-size:.88rem;color:#1e293b}
+.cert-meta{font-size:.76rem;color:#64748b;margin-top:2px}
+.cert-verified{font-size:.7rem;color:#16a34a;font-weight:700}
+.status-pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.72rem;font-weight:700}
+.st-pending{background:#fef9c3;color:#854d0e}
+.st-approved{background:#dcfce7;color:#15803d}
+.st-rejected{background:#fee2e2;color:#991b1b}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal-box{background:#fff;border-radius:18px;padding:28px;width:min(540px,95vw);max-height:90vh;overflow-y:auto}
+.modal-title{font-size:1.05rem;font-weight:800;margin-bottom:18px;color:#1e293b}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+.btn-cancel{padding:9px 20px;border:1.5px solid #e2e8f0;border-radius:8px;background:#fff;cursor:pointer;font-size:.85rem;font-weight:600}
+.toast{position:fixed;bottom:24px;right:24px;background:#1e293b;color:#fff;padding:12px 22px;border-radius:12px;font-size:.87rem;font-weight:600;z-index:9999;transform:translateY(80px);opacity:0;transition:all .3s}
+.toast.show{transform:translateY(0);opacity:1}
+@media(max-width:600px){.form-row{grid-template-columns:1fr}.level-grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-brand">⚡ Workforce Intelligence</div>
+  <div class="nav-info">
+    <a href="employee-dashboard.html" class="btn btn-sm btn-outline">← Dashboard</a>
+    <span id="userName" class="nav-user"></span>
+    <button onclick="logout()" class="btn btn-sm btn-outline">Logout</button>
+  </div>
+</nav>
+
+<div style="max-width:1000px;margin:0 auto;padding:24px">
+  <div style="margin-bottom:20px">
+    <h1 style="font-size:1.5rem;font-weight:900;color:#1e293b">🎯 Career & Grade System</h1>
+    <p style="color:#64748b;font-size:.9rem">Your grade, promotion history, skills matrix, and certifications</p>
+  </div>
+
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('grade',this)">🏅 My Grade</button>
+    <button class="tab-btn" onclick="switchTab('skills',this)">⚡ Skills Matrix</button>
+    <button class="tab-btn" onclick="switchTab('certifications',this)">📜 Certifications</button>
+    <button class="tab-btn" onclick="switchTab('promotions',this)">🚀 Promotions</button>
+    <button class="tab-btn" id="adminTab" style="display:none" onclick="switchTab('admin',this)">🔧 Manage Grades</button>
+  </div>
+
+  <!-- GRADE TAB -->
+  <div id="tab-grade" class="tab-panel active">
+    <div id="gradeHero" class="grade-hero">
+      <div class="grade-badge" style="background:rgba(255,255,255,.15);color:#fff;font-size:1.2rem" id="gradeBadge">L?</div>
+      <div class="grade-info">
+        <h2 id="gradeDesignation">Loading…</h2>
+        <p id="gradeDept">–</p>
+        <p id="gradeSince">–</p>
+      </div>
+    </div>
+    <div class="card">
+      <h3>📊 Grade Level Path</h3>
+      <div class="level-grid" id="levelGrid">
+        <!-- filled by JS -->
+      </div>
+      <div id="gradeSalaryBand" style="font-size:.82rem;color:#64748b;margin-top:8px"></div>
+    </div>
+  </div>
+
+  <!-- SKILLS TAB -->
+  <div id="tab-skills" class="tab-panel">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <h3 style="margin:0">⚡ My Skills Matrix</h3>
+        <button class="btn-primary btn-sm" onclick="openSkillModal()">+ Add Skill</button>
+      </div>
+      <div id="skillsContent"><div style="color:#94a3b8">Loading skills…</div></div>
+    </div>
+  </div>
+
+  <!-- CERTIFICATIONS TAB -->
+  <div id="tab-certifications" class="tab-panel">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <h3 style="margin:0">📜 My Certifications</h3>
+        <button class="btn-primary btn-sm" onclick="openCertModal()">+ Add Cert</button>
+      </div>
+      <div id="certsList"><div style="color:#94a3b8">Loading…</div></div>
+    </div>
+  </div>
+
+  <!-- PROMOTIONS TAB -->
+  <div id="tab-promotions" class="tab-panel">
+    <div class="card">
+      <h3>🚀 Promotion History</h3>
+      <div id="promoList"><div style="color:#94a3b8">Loading…</div></div>
+    </div>
+  </div>
+
+  <!-- ADMIN TAB -->
+  <div id="tab-admin" class="tab-panel">
+    <div class="card">
+      <h3>🏅 Assign Grade</h3>
+      <div class="form-row">
+        <div class="form-group"><label>Employee ID *</label><input class="sim-input" id="ag-uid" type="number" placeholder="User ID"></div>
+        <div class="form-group"><label>Grade Level *</label>
+          <select class="sim-select" id="ag-level">
+            <option value="">Select…</option>
+            <option>L1</option><option>L2</option><option>L3</option><option>L4</option>
+            <option>L5</option><option>L6</option><option>L7</option><option>L8</option>
+            <option>L9</option><option>L10</option><option>L11</option><option>L12</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Designation</label><input class="sim-input" id="ag-desig" placeholder="e.g. Senior Developer"></div>
+        <div class="form-group"><label>Department</label><input class="sim-input" id="ag-dept" placeholder="e.g. Engineering"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Effective Date *</label><input class="sim-input" id="ag-date" type="date"></div>
+        <div class="form-group"><label>Notes</label><input class="sim-input" id="ag-notes" placeholder="Optional"></div>
+      </div>
+      <button class="btn-primary" onclick="assignGrade()">💾 Assign Grade</button>
+    </div>
+    <div class="card">
+      <h3>📋 All Employee Grades</h3>
+      <div id="allGradesList"><div style="color:#94a3b8">Loading…</div></div>
+    </div>
+    <div class="card">
+      <h3>🚀 Pending Promotions</h3>
+      <div id="pendingPromos"><div style="color:#94a3b8">Loading…</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Skill Modal -->
+<div class="modal-overlay" id="skillModal">
+  <div class="modal-box">
+    <div class="modal-title">Add / Update Skill</div>
+    <div class="form-group" style="margin-bottom:14px">
+      <label>Skill *</label>
+      <select class="sim-select" id="sk-id"><option value="">Loading skills…</option></select>
+    </div>
+    <div class="form-group" style="margin-bottom:14px">
+      <label>Proficiency Level *</label>
+      <select class="sim-select" id="sk-prof">
+        <option value="beginner">🟡 Beginner</option>
+        <option value="intermediate">🟠 Intermediate</option>
+        <option value="advanced">🔵 Advanced</option>
+        <option value="expert">🟢 Expert</option>
+      </select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeSkillModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveSkill()">Save Skill</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cert Modal -->
+<div class="modal-overlay" id="certModal">
+  <div class="modal-box">
+    <div class="modal-title">Add Certification</div>
+    <div class="form-group" style="margin-bottom:12px"><label>Certification Name *</label><input class="sim-input" id="ct-name" placeholder="e.g. AWS Solutions Architect"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Issuing Body</label><input class="sim-input" id="ct-body" placeholder="e.g. Amazon Web Services"></div>
+      <div class="form-group"><label>Certificate Number</label><input class="sim-input" id="ct-num" placeholder="Optional"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Issue Date</label><input class="sim-input" id="ct-issue" type="date"></div>
+      <div class="form-group"><label>Expiry Date</label><input class="sim-input" id="ct-expiry" type="date"></div>
+    </div>
+    <div class="form-group" style="margin-bottom:14px"><label>Certificate URL</label><input class="sim-input" id="ct-url" type="url" placeholder="https://credential.net/…"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeCertModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveCert()">Save Certificate</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = 'http://localhost:5000/api';
+let token = localStorage.getItem('token');
+let role = parseInt(localStorage.getItem('role_id')||'2');
+if (!token) location.href='login.html';
+document.getElementById('userName').textContent = localStorage.getItem('full_name')||'User';
+if ([1,3,4].includes(role)) document.getElementById('adminTab').style.display='';
+
+function logout(){ localStorage.clear(); location.href='login.html'; }
+function authFetch(url,opts={}){ opts.headers={...(opts.headers||{}),Authorization:'Bearer '+token,'Content-Type':'application/json'}; return fetch(API+url,opts); }
+function toast(msg,ok=true){ const t=document.getElementById('toast'); t.textContent=msg; t.style.background=ok?'#16a34a':'#dc2626'; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3000); }
+
+function switchTab(id,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active'); btn.classList.add('active');
+  if(id==='skills') loadSkills();
+  if(id==='certifications') loadCerts();
+  if(id==='promotions') loadMyPromos();
+  if(id==='admin'){ loadAllGrades(); loadPendingPromos(); }
+}
+
+const gradeColors = {L1:'#64748b',L2:'#64748b',L3:'#2563eb',L4:'#2563eb',L5:'#7c3aed',L6:'#7c3aed',L7:'#0891b2',L8:'#0891b2',L9:'#16a34a',L10:'#16a34a',L11:'#dc2626',L12:'#b45309'};
+const gradeNames  = {L1:'Intern',L2:'Trainee',L3:'Junior',L4:'Associate',L5:'Mid-Level',L6:'Senior',L7:'Lead',L8:'Principal',L9:'Staff',L10:'Architect',L11:'Director',L12:'VP/CXO'};
+
+async function loadMyGrade(){
+  try {
+    const r = await authFetch('/grades/my');
+    const d = await r.json();
+    const gb = document.getElementById('gradeBadge');
+    if(!d){ gb.textContent='N/A'; document.getElementById('gradeDesignation').textContent='Grade not assigned yet'; document.getElementById('gradeDept').textContent='Contact HR'; return; }
+    gb.textContent = d.grade_level;
+    gb.style.background = 'rgba(255,255,255,.15)';
+    document.getElementById('gradeDesignation').textContent = d.designation || d.grade_level;
+    document.getElementById('gradeDept').textContent = d.department || '–';
+    document.getElementById('gradeSince').textContent = 'Effective: ' + new Date(d.effective_date).toLocaleDateString();
+    if(d.salary_band_min||d.salary_band_max) document.getElementById('gradeSalaryBand').textContent = `Salary Band: ₹${Number(d.salary_band_min||0).toLocaleString()} – ₹${Number(d.salary_band_max||0).toLocaleString()} per year`;
+    // Level grid
+    const levels = ['L1','L2','L3','L4','L5','L6','L7','L8','L9','L10','L11','L12'];
+    const cur = levels.indexOf(d.grade_level);
+    document.getElementById('levelGrid').innerHTML = levels.map((l,i)=>`
+      <div class="level-card ${l===d.grade_level?'current':i<cur?'achieved':''}">
+        <div class="lv" style="color:${gradeColors[l]}">${l}</div>
+        <div class="lv-name">${gradeNames[l]}</div>
+      </div>`).join('');
+  } catch(e){ document.getElementById('gradeDesignation').textContent='Error loading grade'; }
+}
+
+async function loadSkills(){
+  const el = document.getElementById('skillsContent');
+  try {
+    const r = await authFetch('/grades/skills/my');
+    const skills = await r.json();
+    if(!skills.length){ el.innerHTML='<div style="color:#94a3b8">No skills added yet. Click "+ Add Skill" to get started.</div>'; return; }
+    const profWidths = {beginner:25,intermediate:55,advanced:80,expert:100};
+    const cats = {};
+    skills.forEach(s=>{ if(!cats[s.category]) cats[s.category]=[]; cats[s.category].push(s); });
+    el.innerHTML = Object.entries(cats).map(([cat,items])=>`
+      <div class="skill-category">
+        <div class="skill-cat-title">${cat||'General'}</div>
+        <div class="skill-grid">
+          ${items.map(s=>`
+            <div class="skill-item" onclick="editSkill(${s.skill_id},'${s.proficiency}')">
+              <div class="skill-name">${s.skill_name}</div>
+              <div class="proficiency-bar"><div class="prof-fill" style="width:${profWidths[s.proficiency]||25}%"></div></div>
+              <div style="display:flex;justify-content:space-between">
+                <span class="prof-label">${s.proficiency.charAt(0).toUpperCase()+s.proficiency.slice(1)}</span>
+                ${s.verified?'<span class="prof-verified">✓ Verified</span>':''}
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>`).join('');
+  } catch(e){ el.innerHTML='<div style="color:#dc2626">Error loading skills</div>'; }
+}
+
+async function loadCerts(){
+  const el = document.getElementById('certsList');
+  try {
+    const r = await authFetch('/grades/certifications/my');
+    const certs = await r.json();
+    if(!certs.length){ el.innerHTML='<div style="color:#94a3b8">No certifications added. Add your professional certs to boost your profile.</div>'; return; }
+    el.innerHTML = certs.map(c=>`
+      <div class="cert-card">
+        <div class="cert-icon">🏆</div>
+        <div style="flex:1">
+          <div class="cert-name">${c.cert_name}</div>
+          <div class="cert-meta">${c.issuing_body||'–'} · ${c.issue_date?new Date(c.issue_date).toLocaleDateString():'–'} ${c.expiry_date?'→ '+new Date(c.expiry_date).toLocaleDateString():''}</div>
+          ${c.cert_number?`<div class="cert-meta">ID: ${c.cert_number}</div>`:''}
+          ${c.is_verified?'<div class="cert-verified">✓ Verified</div>':''}
+          ${c.cert_url?`<a href="${c.cert_url}" target="_blank" style="font-size:.75rem;color:#2563eb;font-weight:700">View Certificate →</a>`:''}
+        </div>
+        <button style="padding:5px 10px;background:#fee2e2;color:#dc2626;border:none;border-radius:7px;font-size:.75rem;font-weight:700;cursor:pointer" onclick="deleteCert(${c.cert_id})">Remove</button>
+      </div>`).join('');
+  } catch(e){ el.innerHTML='<div style="color:#dc2626">Error</div>'; }
+}
+
+async function loadMyPromos(){
+  const el = document.getElementById('promoList');
+  try {
+    const r = await authFetch('/grades/promotions/my');
+    const rows = await r.json();
+    if(!rows.length){ el.innerHTML='<div style="color:#94a3b8">No promotion history yet.</div>'; return; }
+    el.innerHTML = rows.map(p=>`
+      <div class="promo-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px">
+          <div>
+            <div style="font-weight:800;font-size:.92rem;color:#1e293b">${p.from_designation||p.from_grade} → ${p.to_designation||p.to_grade}</div>
+            <div style="font-size:.78rem;color:#64748b;margin-top:3px">${p.from_grade} → ${p.to_grade} · Effective: ${new Date(p.effective_date).toLocaleDateString()}</div>
+            ${p.salary_revision>0?`<div style="font-size:.78rem;color:#16a34a;font-weight:700;margin-top:2px">+₹${Number(p.salary_revision).toLocaleString()} revision</div>`:''}
+          </div>
+          <span class="status-pill st-${p.status}">${p.status.toUpperCase()}</span>
+        </div>
+        ${p.reason?`<div style="font-size:.78rem;color:#64748b;margin-top:8px;padding-top:8px;border-top:1px solid #f1f5f9">Reason: ${p.reason}</div>`:''}
+      </div>`).join('');
+  } catch(e){ el.innerHTML='<div style="color:#dc2626">Error</div>'; }
+}
+
+// Admin functions
+async function loadAllGrades(){
+  const el = document.getElementById('allGradesList');
+  try {
+    const r = await authFetch('/grades/');
+    const rows = await r.json();
+    if(!rows.length){ el.innerHTML='<div style="color:#94a3b8">No grades assigned.</div>'; return; }
+    el.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:.8rem">
+      <thead><tr style="background:#f8fafc"><th style="padding:8px;text-align:left;border-bottom:2px solid #e2e8f0">Employee</th><th style="padding:8px;text-align:left;border-bottom:2px solid #e2e8f0">Grade</th><th style="padding:8px;text-align:left;border-bottom:2px solid #e2e8f0">Designation</th><th style="padding:8px;text-align:left;border-bottom:2px solid #e2e8f0">Department</th><th style="padding:8px;text-align:left;border-bottom:2px solid #e2e8f0">Since</th></tr></thead>
+      <tbody>${rows.map(g=>`<tr><td style="padding:8px;border-bottom:1px solid #f1f5f9"><b>${g.full_name}</b><div style="font-size:.7rem;color:#64748b">${g.email}</div></td><td style="padding:8px;border-bottom:1px solid #f1f5f9"><span style="background:#dbeafe;color:#1d4ed8;padding:2px 10px;border-radius:999px;font-weight:700;font-size:.75rem">${g.grade_level}</span></td><td style="padding:8px;border-bottom:1px solid #f1f5f9">${g.designation||'–'}</td><td style="padding:8px;border-bottom:1px solid #f1f5f9">${g.department||'–'}</td><td style="padding:8px;border-bottom:1px solid #f1f5f9;color:#64748b">${new Date(g.effective_date).toLocaleDateString()}</td></tr>`).join('')}</tbody>
+    </table>`;
+  } catch(e){ el.innerHTML='<div style="color:#dc2626">Error</div>'; }
+}
+
+async function loadPendingPromos(){
+  const el = document.getElementById('pendingPromos');
+  try {
+    const r = await authFetch('/grades/promotions?status=pending');
+    const rows = await r.json();
+    if(!rows.length){ el.innerHTML='<div style="color:#94a3b8">No pending promotions.</div>'; return; }
+    el.innerHTML = rows.map(p=>`
+      <div class="promo-card">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
+          <div>
+            <div style="font-weight:800;color:#1e293b">${p.full_name}</div>
+            <div style="font-size:.78rem;color:#64748b">${p.from_grade} → ${p.to_grade} · ${p.from_designation||''} → ${p.to_designation||''}</div>
+            <div style="font-size:.78rem;color:#16a34a;font-weight:600">+₹${Number(p.salary_revision||0).toLocaleString()} · ${new Date(p.effective_date).toLocaleDateString()}</div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button class="btn-primary btn-sm" onclick="reviewPromo(${p.promotion_id},'approved')">✓ Approve</button>
+            <button style="padding:6px 14px;background:#fee2e2;color:#dc2626;border:none;border-radius:8px;font-size:.78rem;font-weight:700;cursor:pointer" onclick="reviewPromo(${p.promotion_id},'rejected')">✗ Reject</button>
+          </div>
+        </div>
+      </div>`).join('');
+  } catch(e){ el.innerHTML='<div style="color:#dc2626">Error</div>'; }
+}
+
+async function assignGrade(){
+  const body = { user_id:document.getElementById('ag-uid').value, grade_level:document.getElementById('ag-level').value, designation:document.getElementById('ag-desig').value, department:document.getElementById('ag-dept').value, effective_date:document.getElementById('ag-date').value, notes:document.getElementById('ag-notes').value };
+  if(!body.user_id||!body.grade_level||!body.effective_date) return toast('Fill required fields',false);
+  const r = await authFetch('/grades/',{method:'POST',body:JSON.stringify(body)});
+  const d = await r.json();
+  r.ok?(toast('✅ Grade assigned'),loadAllGrades()):toast(d.message||'Error',false);
+}
+
+async function reviewPromo(id,action){
+  const r = await authFetch(`/grades/promotions/${id}/review`,{method:'PATCH',body:JSON.stringify({action})});
+  const d = await r.json();
+  r.ok?(toast('✅ '+d.message),loadPendingPromos()):toast(d.message||'Error',false);
+}
+
+// Skill modal
+let allSkills = [];
+async function openSkillModal(){
+  if(!allSkills.length){ const r=await authFetch('/grades/skills/all'); allSkills=await r.json(); }
+  document.getElementById('sk-id').innerHTML = allSkills.map(s=>`<option value="${s.skill_id}">${s.skill_name} (${s.category})</option>`).join('');
+  document.getElementById('skillModal').classList.add('open');
+}
+function closeSkillModal(){ document.getElementById('skillModal').classList.remove('open'); }
+function editSkill(skillId, prof){ openSkillModal().then(()=>{ document.getElementById('sk-id').value=skillId; document.getElementById('sk-prof').value=prof; }); }
+async function saveSkill(){
+  const body = { skill_id:document.getElementById('sk-id').value, proficiency:document.getElementById('sk-prof').value };
+  const r = await authFetch('/grades/skills',{method:'POST',body:JSON.stringify(body)});
+  const d = await r.json();
+  r.ok?(toast('✅ Skill saved'),closeSkillModal(),loadSkills()):toast(d.message||'Error',false);
+}
+
+// Cert modal
+function openCertModal(){ ['ct-name','ct-body','ct-num','ct-issue','ct-expiry','ct-url'].forEach(id=>document.getElementById(id).value=''); document.getElementById('certModal').classList.add('open'); }
+function closeCertModal(){ document.getElementById('certModal').classList.remove('open'); }
+async function saveCert(){
+  const body = { cert_name:document.getElementById('ct-name').value, issuing_body:document.getElementById('ct-body').value, cert_number:document.getElementById('ct-num').value, issue_date:document.getElementById('ct-issue').value, expiry_date:document.getElementById('ct-expiry').value, cert_url:document.getElementById('ct-url').value };
+  if(!body.cert_name) return toast('Certification name required',false);
+  const r = await authFetch('/grades/certifications',{method:'POST',body:JSON.stringify(body)});
+  const d = await r.json();
+  r.ok?(toast('✅ Certification added'),closeCertModal(),loadCerts()):toast(d.message||'Error',false);
+}
+async function deleteCert(id){ if(!confirm('Remove this certification?')) return; const r=await authFetch(`/grades/certifications/${id}`,{method:'DELETE'}); r.ok?(toast('Removed'),loadCerts()):toast('Error',false); }
+
+loadMyGrade();
+</script>
+</body>
+</html>

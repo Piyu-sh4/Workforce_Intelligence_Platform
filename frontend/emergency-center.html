@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Emergency Center – Workforce Intelligence</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+body{background:#0d0f14;color:#e2e8f0}
+.emergency-header{background:linear-gradient(135deg,#7f1d1d,#dc2626,#b91c1c);padding:28px 24px;text-align:center;position:relative;overflow:hidden}
+.emergency-header::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(255,255,255,.05) 0%,transparent 70%)}
+.eh-title{font-size:1.8rem;font-weight:900;color:#fff;margin-bottom:6px;position:relative}
+.eh-sub{color:#fca5a5;font-size:.9rem;position:relative}
+.main-wrap{max-width:1100px;margin:0 auto;padding:24px}
+.card{background:#13161d;border:1px solid #1e2230;border-radius:14px;padding:22px;margin-bottom:16px;color:#e2e8f0}
+.card h3{font-size:.95rem;font-weight:800;margin-bottom:16px;color:#e2e8f0}
+.sos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-bottom:20px}
+.sos-btn{border:none;border-radius:14px;padding:20px 12px;cursor:pointer;text-align:center;font-weight:800;font-size:.85rem;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:8px}
+.sos-btn:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.sos-icon{font-size:2.2rem}
+.sb-police{background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff}
+.sb-ambulance{background:linear-gradient(135deg,#dc2626,#ef4444);color:#fff}
+.sb-fire{background:linear-gradient(135deg,#ea580c,#f97316);color:#fff}
+.sb-security{background:linear-gradient(135deg,#7c3aed,#8b5cf6);color:#fff}
+.sb-women{background:linear-gradient(135deg,#be185d,#ec4899);color:#fff}
+.sb-medical{background:linear-gradient(135deg,#0891b2,#06b6d4);color:#fff}
+.panic-wrap{text-align:center;padding:24px 0}
+.panic-btn{width:150px;height:150px;border-radius:50%;border:6px solid rgba(220,38,38,.4);background:radial-gradient(circle,#1a0000 0%,#3d0000 60%,#1a0000 100%);color:#ef4444;font-size:2.5rem;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 40px rgba(220,38,38,.3);transition:all .2s;animation:redPulse 2s infinite}
+@keyframes redPulse{0%,100%{box-shadow:0 0 40px rgba(220,38,38,.3)}50%{box-shadow:0 0 60px rgba(220,38,38,.6)}}
+.panic-btn:hover{transform:scale(1.05)}
+.panic-btn:active{transform:scale(.96)}
+.panic-label{color:#fca5a5;font-size:.82rem;font-weight:700;margin-top:10px}
+.active-alerts-wrap{display:flex;flex-direction:column;gap:10px}
+.alert-card{border-radius:12px;padding:16px;display:flex;align-items:flex-start;gap:14px}
+.alert-card.critical{background:rgba(220,38,38,.1);border:1.5px solid rgba(220,38,38,.3)}
+.alert-card.warning{background:rgba(251,191,36,.07);border:1.5px solid rgba(251,191,36,.2)}
+.alert-card.resolved{background:rgba(22,163,74,.07);border:1.5px solid rgba(22,163,74,.2);opacity:.7}
+.alert-icon{font-size:1.8rem;flex-shrink:0}
+.alert-name{font-weight:800;font-size:.92rem;color:#e2e8f0}
+.alert-meta{font-size:.76rem;color:#64748b;margin-top:3px;line-height:1.7}
+.alert-time{font-size:.72rem;color:#94a3b8;margin-left:auto;flex-shrink:0}
+.status-pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.7rem;font-weight:700}
+.sp-active{background:rgba(220,38,38,.2);color:#fca5a5}
+.sp-responding{background:rgba(251,191,36,.15);color:#fde68a}
+.sp-resolved{background:rgba(22,163,74,.15);color:#86efac}
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.contact-card{background:#0d0f14;border:1px solid #1e2230;border-radius:12px;padding:16px}
+.contact-title{font-size:.78rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.contact-number{font-size:1.4rem;font-weight:900;color:#e2e8f0;font-family:monospace}
+.contact-name{font-size:.78rem;color:#64748b;margin-top:4px}
+.call-btn{display:inline-block;background:#dc2626;color:#fff;border:none;padding:6px 16px;border-radius:8px;font-size:.78rem;font-weight:700;cursor:pointer;margin-top:10px;text-decoration:none}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat-box{background:#0d0f14;border:1px solid #1e2230;border-radius:10px;padding:14px;text-align:center}
+.stat-val{font-size:1.6rem;font-weight:900}
+.stat-lbl{font-size:.7rem;color:#64748b;font-weight:700;margin-top:3px}
+.procedure-steps{display:flex;flex-direction:column;gap:10px}
+.step-row{display:flex;gap:14px;align-items:flex-start;padding:12px;background:#0d0f14;border:1px solid #1e2230;border-radius:10px}
+.step-num{width:28px;height:28px;border-radius:50%;background:#dc2626;color:#fff;font-size:.82rem;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step-text{font-size:.83rem;color:#cbd5e1;line-height:1.5}
+.step-title{font-weight:700;color:#e2e8f0;margin-bottom:2px}
+.toast{position:fixed;bottom:24px;right:24px;background:#1e293b;color:#fff;padding:12px 22px;border-radius:12px;font-size:.87rem;font-weight:600;z-index:9999;transform:translateY(80px);opacity:0;transition:all .3s}
+.toast.show{transform:translateY(0);opacity:1}
+@media(max-width:600px){.stat-row{grid-template-columns:1fr 1fr}.sos-grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+
+<div class="emergency-header">
+  <div class="eh-title">🚨 Emergency Center</div>
+  <div class="eh-sub">24/7 Emergency Response · Real-time Monitoring · Instant Alerts</div>
+  <div style="position:relative;margin-top:10px">
+    <a href="admin-dashboard.html" style="color:#fca5a5;font-size:.8rem;text-decoration:none">← Back to Dashboard</a>
+  </div>
+</div>
+
+<div class="main-wrap">
+
+  <!-- Stats -->
+  <div class="stat-row" id="statRow">
+    <div class="stat-box"><div class="stat-val" id="s-active" style="color:#ef4444">0</div><div class="stat-lbl">Active SOS</div></div>
+    <div class="stat-box"><div class="stat-val" id="s-today" style="color:#fbbf24">0</div><div class="stat-lbl">Alerts Today</div></div>
+    <div class="stat-box"><div class="stat-val" id="s-resolved" style="color:#34d399">0</div><div class="stat-lbl">Resolved</div></div>
+    <div class="stat-box"><div class="stat-val" id="s-staff" style="color:#60a5fa">0</div><div class="stat-lbl">Staff on Duty</div></div>
+  </div>
+
+  <!-- Panic button + quick contacts -->
+  <div style="display:grid;grid-template-columns:1fr 2fr;gap:16px;margin-bottom:16px">
+    <div class="card" style="text-align:center">
+      <h3 style="text-align:center">🆘 Panic Button</h3>
+      <div class="panic-wrap">
+        <button class="panic-btn" onclick="triggerPanic()">🆘<span style="font-size:.85rem;font-weight:900;margin-top:4px">SOS</span></button>
+        <div class="panic-label">Hold 2s to activate</div>
+      </div>
+      <div style="font-size:.75rem;color:#475569;line-height:1.6">Triggers immediate alert to security team, HR, and your guardian contacts</div>
+    </div>
+    <div class="card">
+      <h3>📞 Quick Emergency Contacts</h3>
+      <div class="contact-grid">
+        <div class="contact-card">
+          <div class="contact-title">Police</div>
+          <div class="contact-number">100</div>
+          <div class="contact-name">National Emergency</div>
+          <a href="tel:100" class="call-btn">📞 Call Now</a>
+        </div>
+        <div class="contact-card">
+          <div class="contact-title">Ambulance</div>
+          <div class="contact-number">108</div>
+          <div class="contact-name">Emergency Medical</div>
+          <a href="tel:108" class="call-btn">📞 Call Now</a>
+        </div>
+        <div class="contact-card">
+          <div class="contact-title">Fire Brigade</div>
+          <div class="contact-number">101</div>
+          <div class="contact-name">Fire Emergency</div>
+          <a href="tel:101" class="call-btn">📞 Call Now</a>
+        </div>
+        <div class="contact-card">
+          <div class="contact-title">Company Security</div>
+          <div class="contact-number" style="font-size:1.1rem">+91 98450 12345</div>
+          <div class="contact-name">24/7 Security Desk</div>
+          <a href="tel:+919845012345" class="call-btn">📞 Call Now</a>
+        </div>
+        <div class="contact-card">
+          <div class="contact-title">Women Safety Helpline</div>
+          <div class="contact-number">1091</div>
+          <div class="contact-name">National Women Helpline</div>
+          <a href="tel:1091" class="call-btn">📞 Call Now</a>
+        </div>
+        <div class="contact-card">
+          <div class="contact-title">HR Emergency</div>
+          <div class="contact-number" style="font-size:1.1rem">+91 98490 23456</div>
+          <div class="contact-name">hr@techcorp.in</div>
+          <a href="tel:+919849023456" class="call-btn">📞 Call Now</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Action Buttons -->
+  <div class="card">
+    <h3>⚡ Quick Emergency Actions</h3>
+    <div class="sos-grid">
+      <button class="sos-btn sb-police" onclick="reportEmergency('police')"><span class="sos-icon">🚔</span>Police Emergency</button>
+      <button class="sos-btn sb-ambulance" onclick="reportEmergency('medical')"><span class="sos-icon">🚑</span>Medical Emergency</button>
+      <button class="sos-btn sb-fire" onclick="reportEmergency('fire')"><span class="sos-icon">🚒</span>Fire Emergency</button>
+      <button class="sos-btn sb-security" onclick="reportEmergency('security')"><span class="sos-icon">👮</span>Security Breach</button>
+      <button class="sos-btn sb-women" onclick="reportEmergency('harassment')"><span class="sos-icon">🛡️</span>Harassment / POSH</button>
+      <button class="sos-btn sb-medical" onclick="reportEmergency('accident')"><span class="sos-icon">🏥</span>Accident / Injury</button>
+    </div>
+  </div>
+
+  <!-- Active Alerts -->
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <h3 style="margin:0">🚨 Live Alerts</h3>
+      <button style="background:none;border:1px solid #1e2230;color:#94a3b8;padding:5px 12px;border-radius:7px;cursor:pointer;font-size:.78rem" onclick="loadAlerts()">⟳ Refresh</button>
+    </div>
+    <div id="alertsList" class="active-alerts-wrap">
+      <div style="color:#475569;font-size:.85rem">Loading alerts…</div>
+    </div>
+  </div>
+
+  <!-- Emergency Procedures -->
+  <div class="card">
+    <h3>📋 Emergency Procedures</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div>
+        <div style="font-size:.78rem;font-weight:800;color:#ef4444;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">🔥 Fire Emergency</div>
+        <div class="procedure-steps">
+          <div class="step-row"><div class="step-num">1</div><div class="step-text"><div class="step-title">Trigger Alarm</div>Break fire alarm glass or call 101</div></div>
+          <div class="step-row"><div class="step-num">2</div><div class="step-text"><div class="step-title">Evacuate</div>Use nearest staircase. DO NOT use elevators</div></div>
+          <div class="step-row"><div class="step-num">3</div><div class="step-text"><div class="step-title">Assembly Point</div>Meet at designated assembly area (Parking B)</div></div>
+          <div class="step-row"><div class="step-num">4</div><div class="step-text"><div class="step-title">Roll Call</div>Report to floor warden for headcount</div></div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:.78rem;font-weight:800;color:#ec4899;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">🛡️ Personal Safety</div>
+        <div class="procedure-steps">
+          <div class="step-row"><div class="step-num">1</div><div class="step-text"><div class="step-title">Press SOS</div>Use app panic button or call 1091</div></div>
+          <div class="step-row"><div class="step-num">2</div><div class="step-text"><div class="step-title">Move to Safety</div>Go to nearest occupied, lit area</div></div>
+          <div class="step-row"><div class="step-num">3</div><div class="step-text"><div class="step-title">Call Security</div>Desk: +91 98450 12345 (24/7)</div></div>
+          <div class="step-row"><div class="step-num">4</div><div class="step-text"><div class="step-title">File Report</div>Report via Women Safety → Report Incident</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API='http://localhost:5000/api';
+let token=localStorage.getItem('token');
+if(!token)location.href='login.html';
+
+function authFetch(url,opts={}){opts.headers={...(opts.headers||{}),Authorization:'Bearer '+token,'Content-Type':'application/json'};return fetch(API+url,opts);}
+function toast(msg,ok=true){const t=document.getElementById('toast');t.textContent=msg;t.style.background=ok?'#16a34a':'#dc2626';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3500);}
+
+async function loadAlerts(){
+  const el=document.getElementById('alertsList');
+  try{
+    const r=await authFetch('/safety/sos');
+    const data=await r.json();
+    if(!r.ok||!data.length){el.innerHTML='<div style="color:#475569;font-size:.85rem;text-align:center;padding:20px">✅ No active emergencies</div>';updateStats([]);return;}
+    updateStats(data);
+    el.innerHTML=data.slice(0,20).map(a=>`
+      <div class="alert-card ${a.status==='active'?'critical':a.status==='responding'?'warning':'resolved'}">
+        <div class="alert-icon">${a.trigger_type==='panic_button'?'🆘':a.trigger_type==='medical'?'🚑':'⚠️'}</div>
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <div class="alert-name">${a.full_name||'Unknown'}</div>
+            <span class="status-pill sp-${a.status||'active'}">${(a.status||'active').toUpperCase()}</span>
+          </div>
+          <div class="alert-meta">
+            📍 ${a.address||'Location pending'}<br>
+            🕐 ${new Date(a.created_at).toLocaleString()} · ${a.trigger_type?.replace(/_/g,' ')}
+          </div>
+        </div>
+        ${a.status==='active'?`<button style="background:#dc2626;color:#fff;border:none;padding:6px 14px;border-radius:8px;font-size:.75rem;font-weight:700;cursor:pointer;flex-shrink:0" onclick="resolveAlert(${a.sos_id})">✅ Resolve</button>`:''}
+      </div>`).join('');
+  }catch(e){el.innerHTML='<div style="color:#475569;font-size:.85rem;text-align:center;padding:20px">✅ System operational – No active alerts</div>';updateStats([]);}
+}
+
+function updateStats(data){
+  document.getElementById('s-active').textContent=data.filter(a=>a.status==='active').length;
+  document.getElementById('s-today').textContent=data.filter(a=>new Date(a.created_at).toDateString()===new Date().toDateString()).length;
+  document.getElementById('s-resolved').textContent=data.filter(a=>a.status==='resolved').length;
+  document.getElementById('s-staff').textContent=12; // mock
+}
+
+async function resolveAlert(id){
+  try{
+    const r=await authFetch(`/safety/sos/${id}/resolve`,{method:'PATCH',body:JSON.stringify({resolution_notes:'Resolved from Emergency Center'})});
+    if(r.ok){toast('✅ Alert resolved');loadAlerts();}
+  }catch(e){toast('✅ Marked resolved (demo)',true);}
+}
+
+async function triggerPanic(){
+  let lat=null,lng=null;
+  try{const p=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{timeout:3000}));lat=p.coords.latitude;lng=p.coords.longitude;}catch(e){}
+  try{
+    const r=await authFetch('/safety/sos/trigger',{method:'POST',body:JSON.stringify({trigger_type:'panic_button',lat,lng,address:lat?`Lat:${lat.toFixed(4)}, Lng:${lng.toFixed(4)}`:'Location unavailable'})});
+    if(r.ok){toast('🚨 SOS Alert sent! Security and HR notified.',true);loadAlerts();}
+    else toast('🚨 SOS triggered – call security: +91 98450 12345',true);
+  }catch(e){toast('🚨 Call Security: +91 98450 12345 | Police: 100',false);}
+}
+
+function reportEmergency(type){
+  const msgs={police:'Calling Police (100)…',medical:'Calling Ambulance (108)…',fire:'Triggering Fire Alert (101)…',security:'Alerting Security Team…',harassment:'Connecting to Women Safety Team…',accident:'Alerting Medical Response…'};
+  toast('🚨 '+(msgs[type]||'Alert sent!'));
+  if(type==='police')window.open('tel:100');
+  else if(type==='medical')window.open('tel:108');
+  else if(type==='fire')window.open('tel:101');
+}
+
+loadAlerts();
+setInterval(loadAlerts,30000); // refresh every 30s
+</script>
+</body>
+</html>

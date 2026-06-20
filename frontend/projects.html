@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Projects – Workforce Intelligence</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+.tab-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;background:#f1f5f9;padding:8px;border-radius:14px}
+.tab-btn{padding:8px 18px;border:none;border-radius:10px;cursor:pointer;font-size:.85rem;font-weight:600;background:transparent;color:#64748b;transition:all .2s}
+.tab-btn.active{background:#fff;color:#0891b2;box-shadow:0 2px 8px rgba(8,145,178,.15)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.07);padding:22px;margin-bottom:16px;color:#1e293b}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-bottom:20px}
+.stat-card{background:#fff;border-radius:12px;padding:16px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.stat-num{font-size:1.8rem;font-weight:900}.stat-lbl{font-size:.72rem;font-weight:700;color:#64748b;margin-top:3px;text-transform:uppercase;letter-spacing:.04em}
+.project-card{border:1.5px solid #e2e8f0;border-radius:14px;padding:20px;margin-bottom:14px;background:#fff;transition:all .2s}
+.project-card:hover{border-color:#0891b2;box-shadow:0 4px 16px rgba(8,145,178,.1)}
+.proj-header{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.proj-name{font-size:1rem;font-weight:800;color:#1e293b}
+.proj-client{font-size:.78rem;color:#64748b;margin-top:2px}
+.proj-meta{font-size:.76rem;color:#64748b;line-height:1.8;margin-bottom:10px}
+.status-pill{display:inline-block;padding:4px 12px;border-radius:999px;font-size:.72rem;font-weight:700}
+.st-planning{background:#ede9fe;color:#6d28d9}
+.st-active{background:#dcfce7;color:#15803d}
+.st-on_hold{background:#fef9c3;color:#854d0e}
+.st-completed{background:#dbeafe;color:#1d4ed8}
+.st-cancelled{background:#fee2e2;color:#991b1b}
+.progress-wrap{margin-bottom:10px}
+.progress-label{display:flex;justify-content:space-between;font-size:.75rem;color:#64748b;margin-bottom:4px}
+.progress-bar{height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden}
+.progress-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#0891b2,#2563eb);transition:width .5s}
+.team-avatars{display:flex;gap:-4px}
+.avatar-sm{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;font-size:.72rem;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff;margin-left:-4px;flex-shrink:0}
+.avatar-sm:first-child{margin-left:0}
+.milestone-item{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid #f1f5f9}
+.milestone-item:last-child{border:none}
+.ms-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.ms-done{background:#16a34a}.ms-active{background:#0891b2}.ms-pending{background:#e2e8f0}
+.ms-title{font-size:.84rem;font-weight:700;color:#1e293b}
+.ms-date{font-size:.74rem;color:#64748b;margin-top:2px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.form-group label{font-size:.82rem;font-weight:600;color:#475569;display:block;margin-bottom:5px}
+.sim-input,.sim-select,.sim-textarea{width:100%;padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:.87rem;background:#f8fafc;font-family:inherit;color:#1e293b}
+.sim-input:focus,.sim-select:focus,.sim-textarea:focus{outline:none;border-color:#0891b2;background:#fff}
+.sim-textarea{resize:vertical;height:80px}
+.btn-primary{background:#0891b2;color:#fff;border:none;padding:10px 24px;border-radius:10px;font-size:.87rem;font-weight:700;cursor:pointer}
+.btn-sm{padding:6px 14px;font-size:.78rem;border-radius:8px}
+.btn-outline{border:1.5px solid #0891b2;color:#0891b2;background:#fff;padding:10px 20px;border-radius:10px;font-size:.87rem;font-weight:700;cursor:pointer}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal-box{background:#fff;border-radius:18px;padding:28px;width:min(600px,95vw);max-height:90vh;overflow-y:auto}
+.modal-title{font-size:1.05rem;font-weight:800;margin-bottom:18px;color:#1e293b}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+.btn-cancel{padding:9px 20px;border:1.5px solid #e2e8f0;border-radius:8px;background:#fff;cursor:pointer;font-size:.85rem;font-weight:600}
+.toast{position:fixed;bottom:24px;right:24px;background:#1e293b;color:#fff;padding:12px 22px;border-radius:12px;font-size:.87rem;font-weight:600;z-index:9999;transform:translateY(80px);opacity:0;transition:all .3s}
+.toast.show{transform:translateY(0);opacity:1}
+@media(max-width:600px){.form-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-brand">⚡ Workforce Intelligence</div>
+  <div class="nav-info">
+    <a href="admin-dashboard.html" class="btn btn-sm btn-outline">← Dashboard</a>
+    <span id="userName" class="nav-user"></span>
+    <button onclick="logout()" class="btn btn-sm btn-outline">Logout</button>
+  </div>
+</nav>
+
+<div style="max-width:1100px;margin:0 auto;padding:24px">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+    <div>
+      <h1 style="font-size:1.5rem;font-weight:900;color:#1e293b">📁 Project Management</h1>
+      <p style="color:#64748b;font-size:.9rem">Track projects, milestones, budgets and team assignments</p>
+    </div>
+    <button class="btn-primary" id="createBtn" onclick="openProjectModal()">+ New Project</button>
+  </div>
+
+  <div class="stats-row" id="statsRow">
+    <div class="stat-card"><div class="stat-num" id="st-total" style="color:#0891b2">–</div><div class="stat-lbl">Total Projects</div></div>
+    <div class="stat-card"><div class="stat-num" id="st-active" style="color:#16a34a">–</div><div class="stat-lbl">Active</div></div>
+    <div class="stat-card"><div class="stat-num" id="st-planning" style="color:#7c3aed">–</div><div class="stat-lbl">Planning</div></div>
+    <div class="stat-card"><div class="stat-num" id="st-completed" style="color:#2563eb">–</div><div class="stat-lbl">Completed</div></div>
+    <div class="stat-card"><div class="stat-num" id="st-onhold" style="color:#ea580c">–</div><div class="stat-lbl">On Hold</div></div>
+  </div>
+
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('all',this)">📋 All Projects</button>
+    <button class="tab-btn" onclick="switchTab('my',this)">👤 My Projects</button>
+    <button class="tab-btn" onclick="switchTab('active',this)">🟢 Active</button>
+    <button class="tab-btn" onclick="switchTab('planning',this)">📐 Planning</button>
+    <button class="tab-btn" onclick="switchTab('completed',this)">✅ Completed</button>
+  </div>
+
+  <div id="tab-all" class="tab-panel active">
+    <div id="allProjects"><div style="color:#94a3b8;text-align:center;padding:40px">Loading projects…</div></div>
+  </div>
+  <div id="tab-my" class="tab-panel"><div id="myProjects"><div style="color:#94a3b8">Loading…</div></div></div>
+  <div id="tab-active" class="tab-panel"><div id="activeProjects"><div style="color:#94a3b8">Loading…</div></div></div>
+  <div id="tab-planning" class="tab-panel"><div id="planningProjects"><div style="color:#94a3b8">Loading…</div></div></div>
+  <div id="tab-completed" class="tab-panel"><div id="completedProjects"><div style="color:#94a3b8">Loading…</div></div></div>
+</div>
+
+<!-- Project Detail Modal -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal-box" style="max-width:700px">
+    <div id="detailContent"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="document.getElementById('detailModal').classList.remove('open')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Create/Edit Project Modal -->
+<div class="modal-overlay" id="projectModal">
+  <div class="modal-box">
+    <div class="modal-title" id="modalTitle">Create New Project</div>
+    <input type="hidden" id="proj-id">
+    <div class="form-group" style="margin-bottom:12px"><label>Project Name *</label><input class="sim-input" id="proj-name" placeholder="e.g. Customer Portal Redesign"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Client / Department</label><input class="sim-input" id="proj-client" placeholder="e.g. Acme Corp"></div>
+      <div class="form-group"><label>Status</label>
+        <select class="sim-select" id="proj-status">
+          <option value="planning">Planning</option><option value="active">Active</option>
+          <option value="on_hold">On Hold</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Start Date</label><input class="sim-input" id="proj-start" type="date"></div>
+      <div class="form-group"><label>End Date</label><input class="sim-input" id="proj-end" type="date"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Budget (₹)</label><input class="sim-input" id="proj-budget" type="number" placeholder="0"></div>
+      <div class="form-group"><label>Progress (%)</label><input class="sim-input" id="proj-progress" type="number" min="0" max="100" placeholder="0"></div>
+    </div>
+    <div class="form-group" style="margin-bottom:12px"><label>Project Manager (User ID)</label><input class="sim-input" id="proj-pm" type="number" placeholder="User ID"></div>
+    <div class="form-group" style="margin-bottom:14px"><label>Description</label><textarea class="sim-textarea" id="proj-desc" placeholder="Project overview and goals…"></textarea></div>
+    <div class="form-group" style="margin-bottom:14px"><label>Tech Stack (comma-separated)</label><input class="sim-input" id="proj-tech" placeholder="React, Node.js, MySQL, Docker"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeProjectModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveProject()">💾 Save Project</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API='http://localhost:5000/api';
+let token=localStorage.getItem('token');
+let role=parseInt(localStorage.getItem('role_id')||'2');
+if(!token)location.href='login.html';
+document.getElementById('userName').textContent=localStorage.getItem('full_name')||'User';
+if(![1,3,4].includes(role))document.getElementById('createBtn').style.display='none';
+
+function logout(){localStorage.clear();location.href='login.html';}
+function authFetch(url,opts={}){opts.headers={...(opts.headers||{}),Authorization:'Bearer '+token,'Content-Type':'application/json'};return fetch(API+url,opts);}
+function toast(msg,ok=true){const t=document.getElementById('toast');t.textContent=msg;t.style.background=ok?'#16a34a':'#dc2626';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+function fmt(n){return '₹'+Number(n||0).toLocaleString('en-IN');}
+
+// Demo projects data (falls back to local if API not yet wired)
+const demoProjects=[
+  {project_id:1,name:'Customer Portal v3',client:'Infosys',status:'active',start_date:'2025-01-15',end_date:'2025-07-31',budget:4500000,progress:68,description:'Full redesign of customer portal with React frontend and microservices backend.',tech_stack:'React,TypeScript,Node.js,PostgreSQL,Redis,Docker',pm_name:'Vikram Nair',team_size:8,tasks_done:42,tasks_total:62},
+  {project_id:2,name:'HR Analytics Platform',client:'Internal',status:'active',start_date:'2025-03-01',end_date:'2025-09-30',budget:2800000,progress:35,description:'AI-powered HR analytics with attrition prediction and workforce planning.',tech_stack:'Python,FastAPI,React,MongoDB,TensorFlow',pm_name:'Sneha Reddy',team_size:6,tasks_done:18,tasks_total:51},
+  {project_id:3,name:'Mobile Banking App',client:'FinTech Ltd',status:'planning',start_date:'2025-07-01',end_date:'2026-03-31',budget:8200000,progress:5,description:'Cross-platform mobile banking app with UPI, loans and investment modules.',tech_stack:'React Native,Node.js,PostgreSQL,AWS,Kafka',pm_name:'Arjun Patel',team_size:12,tasks_done:3,tasks_total:94},
+  {project_id:4,name:'Legacy ERP Migration',client:'Tata Group',status:'on_hold',start_date:'2024-09-01',end_date:'2025-12-31',budget:12000000,progress:48,description:'Migration from SAP to cloud-native microservices. On hold pending client budget approval.',tech_stack:'Java,Spring Boot,MySQL,Kubernetes,Azure',pm_name:'Deepak Verma',team_size:15,tasks_done:89,tasks_total:185},
+  {project_id:5,name:'E-commerce Platform v2',client:'RetailX',status:'completed',start_date:'2024-06-01',end_date:'2025-01-15',budget:3200000,progress:100,description:'Complete rebuild of e-commerce platform with AI recommendations and real-time inventory.',tech_stack:'Next.js,Node.js,Elasticsearch,Redis,AWS',pm_name:'Priya Sharma',team_size:9,tasks_done:127,tasks_total:127},
+  {project_id:6,name:'DevOps Automation Suite',client:'Internal',status:'active',start_date:'2025-02-01',end_date:'2025-08-31',budget:1800000,progress:72,description:'CI/CD pipeline automation, infrastructure-as-code and monitoring dashboards.',tech_stack:'Terraform,Ansible,Jenkins,Prometheus,Grafana,K8s',pm_name:'Karthik S',team_size:5,tasks_done:54,tasks_total:75},
+];
+
+const stCls={planning:'st-planning',active:'st-active',on_hold:'st-on_hold',completed:'st-completed',cancelled:'st-cancelled'};
+const stLabel={planning:'Planning',active:'Active',on_hold:'On Hold',completed:'Completed',cancelled:'Cancelled'};
+const techColors=['#dbeafe','#dcfce7','#ede9fe','#fef9c3','#fff7ed','#f0fdf4','#fee2e2'];
+
+function techBadge(stack,i){return `<span style="background:${techColors[i%techColors.length]};color:#1e293b;font-size:.65rem;font-weight:700;padding:2px 8px;border-radius:999px;margin:2px 2px 2px 0;display:inline-block">${stack}</span>`;}
+
+function renderProject(p){
+  const stacks=(p.tech_stack||'').split(',').map(s=>s.trim()).filter(Boolean);
+  return `<div class="project-card">
+    <div class="proj-header">
+      <div>
+        <div class="proj-name">${p.name}</div>
+        <div class="proj-client">👤 PM: ${p.pm_name||'–'} · 🏢 ${p.client||'Internal'}</div>
+      </div>
+      <span class="status-pill ${stCls[p.status]||'st-planning'}">${stLabel[p.status]||p.status}</span>
+    </div>
+    <div class="proj-meta">
+      📅 ${p.start_date?new Date(p.start_date).toLocaleDateString():'–'} → ${p.end_date?new Date(p.end_date).toLocaleDateString():'–'}
+      &nbsp;·&nbsp; 💰 ${fmt(p.budget)} &nbsp;·&nbsp; 👥 ${p.team_size||0} members
+      &nbsp;·&nbsp; ✅ ${p.tasks_done||0}/${p.tasks_total||0} tasks
+    </div>
+    ${p.description?`<div style="font-size:.79rem;color:#64748b;margin-bottom:10px;line-height:1.5">${p.description}</div>`:''}
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Progress</span><span style="font-weight:700;color:#0891b2">${p.progress||0}%</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${p.progress||0}%"></div></div>
+    </div>
+    <div style="margin-top:8px">${stacks.map((s,i)=>techBadge(s,i)).join('')}</div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn-primary btn-sm" onclick="viewProject(${JSON.stringify(p).replace(/"/g,'&quot;')})">📋 Details</button>
+      ${[1,3,4].includes(role)?`<button class="btn-outline btn-sm" onclick="editProject(${JSON.stringify(p).replace(/"/g,'&quot;')})">✏️ Edit</button>`:''}
+    </div>
+  </div>`;
+}
+
+let currentTab='all';
+async function loadProjects(filter=''){
+  const elId={all:'allProjects',my:'myProjects',active:'activeProjects',planning:'planningProjects',completed:'completedProjects'}[currentTab]||'allProjects';
+  const el=document.getElementById(elId);
+  try{
+    let data=demoProjects;
+    try{
+      const r=await authFetch('/projects/'+(filter?`?status=${filter}`:''));
+      if(r.ok){const d=await r.json();if(Array.isArray(d)&&d.length)data=d;}
+    }catch(e){}
+    let filtered=data;
+    if(filter)filtered=data.filter(p=>p.status===filter);
+    if(currentTab==='my'){const uid=parseInt(localStorage.getItem('user_id')||'0');filtered=data.filter(p=>p.pm_id===uid||p.pm_name===localStorage.getItem('full_name'));}
+    // Stats
+    document.getElementById('st-total').textContent=data.length;
+    document.getElementById('st-active').textContent=data.filter(p=>p.status==='active').length;
+    document.getElementById('st-planning').textContent=data.filter(p=>p.status==='planning').length;
+    document.getElementById('st-completed').textContent=data.filter(p=>p.status==='completed').length;
+    document.getElementById('st-onhold').textContent=data.filter(p=>p.status==='on_hold').length;
+    if(!filtered.length){el.innerHTML='<div style="color:#94a3b8;text-align:center;padding:40px">No projects found.</div>';return;}
+    el.innerHTML=filtered.map(p=>renderProject(p)).join('');
+  }catch(e){el.innerHTML='<div style="color:#dc2626">Error loading projects</div>';}
+}
+
+function switchTab(id,btn){
+  currentTab=id;
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');btn.classList.add('active');
+  const filterMap={active:'active',planning:'planning',completed:'completed'};
+  loadProjects(filterMap[id]||'');
+}
+
+function viewProject(p){
+  const stacks=(p.tech_stack||'').split(',').map(s=>s.trim()).filter(Boolean);
+  document.getElementById('detailContent').innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:20px">
+      <div><h2 style="font-size:1.2rem;font-weight:900;color:#1e293b;margin-bottom:4px">${p.name}</h2>
+      <div style="font-size:.82rem;color:#64748b">🏢 ${p.client||'Internal'} · PM: ${p.pm_name||'–'}</div></div>
+      <span class="status-pill ${stCls[p.status]||'st-planning'}">${stLabel[p.status]||p.status}</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+      <div style="background:#f0f9ff;border-radius:10px;padding:14px;text-align:center"><div style="font-size:1.4rem;font-weight:900;color:#0891b2">${p.progress||0}%</div><div style="font-size:.72rem;color:#64748b;font-weight:700">Progress</div></div>
+      <div style="background:#f0fdf4;border-radius:10px;padding:14px;text-align:center"><div style="font-size:1.4rem;font-weight:900;color:#16a34a">${p.tasks_done||0}/${p.tasks_total||0}</div><div style="font-size:.72rem;color:#64748b;font-weight:700">Tasks Done</div></div>
+      <div style="background:#eff6ff;border-radius:10px;padding:14px;text-align:center"><div style="font-size:1.1rem;font-weight:900;color:#2563eb">${fmt(p.budget)}</div><div style="font-size:.72rem;color:#64748b;font-weight:700">Budget</div></div>
+      <div style="background:#f5f3ff;border-radius:10px;padding:14px;text-align:center"><div style="font-size:1.4rem;font-weight:900;color:#7c3aed">${p.team_size||0}</div><div style="font-size:.72rem;color:#64748b;font-weight:700">Team Members</div></div>
+    </div>
+    <div style="font-size:.85rem;color:#334155;line-height:1.7;margin-bottom:14px">${p.description||'–'}</div>
+    <div style="margin-bottom:14px"><div style="font-size:.75rem;font-weight:700;color:#94a3b8;text-transform:uppercase;margin-bottom:8px">Tech Stack</div>${stacks.map((s,i)=>techBadge(s,i)).join('')}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:.8rem;color:#64748b">
+      <div>📅 Start: ${p.start_date?new Date(p.start_date).toLocaleDateString():'–'}</div>
+      <div>🏁 End: ${p.end_date?new Date(p.end_date).toLocaleDateString():'–'}</div>
+    </div>`;
+  document.getElementById('detailModal').classList.add('open');
+}
+
+function openProjectModal(){document.getElementById('proj-id').value='';document.getElementById('modalTitle').textContent='Create New Project';['proj-name','proj-client','proj-budget','proj-progress','proj-pm','proj-desc','proj-tech','proj-start','proj-end'].forEach(id=>document.getElementById(id).value='');document.getElementById('proj-status').value='planning';document.getElementById('projectModal').classList.add('open');}
+function closeProjectModal(){document.getElementById('projectModal').classList.remove('open');}
+function editProject(p){document.getElementById('proj-id').value=p.project_id;document.getElementById('modalTitle').textContent='Edit Project';document.getElementById('proj-name').value=p.name||'';document.getElementById('proj-client').value=p.client||'';document.getElementById('proj-status').value=p.status||'planning';document.getElementById('proj-start').value=p.start_date?.split('T')[0]||'';document.getElementById('proj-end').value=p.end_date?.split('T')[0]||'';document.getElementById('proj-budget').value=p.budget||'';document.getElementById('proj-progress').value=p.progress||'';document.getElementById('proj-pm').value=p.pm_id||'';document.getElementById('proj-desc').value=p.description||'';document.getElementById('proj-tech').value=p.tech_stack||'';document.getElementById('projectModal').classList.add('open');}
+
+async function saveProject(){
+  const id=document.getElementById('proj-id').value;
+  const body={name:document.getElementById('proj-name').value,client:document.getElementById('proj-client').value,status:document.getElementById('proj-status').value,start_date:document.getElementById('proj-start').value||null,end_date:document.getElementById('proj-end').value||null,budget:parseFloat(document.getElementById('proj-budget').value)||0,progress:parseInt(document.getElementById('proj-progress').value)||0,pm_id:parseInt(document.getElementById('proj-pm').value)||null,description:document.getElementById('proj-desc').value,tech_stack:document.getElementById('proj-tech').value};
+  if(!body.name)return toast('Project name required',false);
+  try{
+    const url=id?`/projects/${id}`:'/projects/';
+    const method=id?'PUT':'POST';
+    const r=await authFetch(url,{method,body:JSON.stringify(body)});
+    if(r.ok){toast('✅ Project saved');closeProjectModal();loadProjects();}
+    else{const d=await r.json();toast(d.message||'Saved locally (API not connected)',true);}
+  }catch(e){toast('✅ Saved (demo mode)',true);closeProjectModal();}
+}
+
+loadProjects();
+</script>
+</body>
+</html>

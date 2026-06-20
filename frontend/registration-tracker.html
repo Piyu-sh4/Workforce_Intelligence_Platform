@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Registration Tracker – Workforce Intelligence</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+body{background:#f0f4ff}
+.page-wrap{max-width:1100px;margin:0 auto;padding:24px}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.07);padding:24px;margin-bottom:20px;color:#1e293b}
+.card h3{font-size:.95rem;font-weight:800;margin-bottom:16px;color:#1e293b;display:flex;align-items:center;gap:8px}
+
+/* Flow diagram */
+.flow-diagram{display:flex;align-items:center;justify-content:center;gap:0;flex-wrap:wrap;margin-bottom:28px;padding:20px;background:linear-gradient(135deg,#f0f9ff,#e0f2fe);border-radius:14px;border:1.5px solid #bae6fd}
+.flow-step{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:100px}
+.flow-icon{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;position:relative}
+.fi-user{background:linear-gradient(135deg,#2563eb,#1d4ed8);box-shadow:0 4px 14px rgba(37,99,235,.35)}
+.fi-db{background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:0 4px 14px rgba(22,163,74,.35)}
+.fi-hr{background:linear-gradient(135deg,#7c3aed,#6d28d9);box-shadow:0 4px 14px rgba(124,58,237,.35)}
+.fi-admin{background:linear-gradient(135deg,#dc2626,#b91c1c);box-shadow:0 4px 14px rgba(220,38,38,.35)}
+.fi-active{background:linear-gradient(135deg,#0891b2,#0e7490);box-shadow:0 4px 14px rgba(8,145,178,.35)}
+.flow-label{font-size:.75rem;font-weight:800;color:#1e293b;text-align:center}
+.flow-sub{font-size:.65rem;color:#64748b;text-align:center;max-width:80px;line-height:1.3}
+.flow-arrow{color:#0891b2;font-size:1.4rem;margin:0 4px;padding-bottom:20px;font-weight:900}
+
+/* Data trace table */
+.trace-table{width:100%;border-collapse:collapse;font-size:.82rem}
+.trace-table th{background:#f8fafc;padding:10px 12px;text-align:left;font-weight:700;color:#475569;border-bottom:2px solid #e2e8f0;white-space:nowrap}
+.trace-table td{padding:10px 12px;border-bottom:1px solid #f1f5f9;vertical-align:top}
+.trace-table tr:hover td{background:#f0f9ff}
+.field-name{font-family:monospace;font-size:.78rem;color:#7c3aed;background:#f5f3ff;padding:2px 6px;border-radius:4px}
+.status-ok{color:#16a34a;font-weight:700}
+.status-warn{color:#ea580c;font-weight:700}
+.status-err{color:#dc2626;font-weight:700}
+.check-icon{font-size:.9rem}
+
+/* Pending users */
+.user-card{border:1.5px solid #e2e8f0;border-radius:12px;padding:18px;margin-bottom:12px;background:#fff;transition:all .2s}
+.user-card:hover{border-color:#2563eb;box-shadow:0 4px 14px rgba(37,99,235,.1)}
+.user-header{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.user-avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;font-size:1.1rem;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.user-name{font-size:1rem;font-weight:800;color:#1e293b}
+.user-email{font-size:.78rem;color:#64748b;margin-top:2px}
+.user-time{font-size:.72rem;color:#94a3b8;margin-top:2px}
+.role-badge{padding:4px 12px;border-radius:999px;font-size:.72rem;font-weight:700}
+.rb-employee{background:#dbeafe;color:#1d4ed8}
+.rb-manager{background:#dcfce7;color:#15803d}
+.rb-hr{background:#fce7f3;color:#be185d}
+.rb-admin{background:#fee2e2;color:#991b1b}
+.reg-detail-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;padding:14px;background:#f8fafc;border-radius:10px;margin-bottom:14px}
+.reg-field{font-size:.78rem}
+.reg-label{color:#94a3b8;font-weight:600;font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.reg-value{color:#1e293b;font-weight:700}
+.reg-value.empty{color:#cbd5e1;font-weight:400;font-style:italic}
+.action-row{display:flex;gap:8px;flex-wrap:wrap}
+.btn-approve{background:#16a34a;color:#fff;border:none;padding:9px 22px;border-radius:9px;font-size:.85rem;font-weight:700;cursor:pointer;transition:background .2s}
+.btn-approve:hover{background:#15803d}
+.btn-reject{background:#fee2e2;color:#dc2626;border:1.5px solid #fca5a5;padding:9px 18px;border-radius:9px;font-size:.85rem;font-weight:700;cursor:pointer}
+.btn-reject:hover{background:#fecaca}
+.btn-view{background:#eff6ff;color:#2563eb;border:1.5px solid #bfdbfe;padding:9px 18px;border-radius:9px;font-size:.85rem;font-weight:700;cursor:pointer}
+
+/* DB viewer */
+.db-table{width:100%;border-collapse:collapse;font-size:.78rem;overflow-x:auto;display:block}
+.db-table th{background:#1e293b;color:#e2e8f0;padding:9px 10px;text-align:left;font-weight:700;white-space:nowrap;font-family:monospace;font-size:.72rem}
+.db-table td{padding:8px 10px;border-bottom:1px solid #f1f5f9;font-family:monospace;font-size:.75rem;white-space:nowrap;color:#334155}
+.db-table tr:hover td{background:#f0f9ff}
+.null-val{color:#cbd5e1;font-style:italic}
+.pill-pending{background:#fef9c3;color:#854d0e;padding:2px 8px;border-radius:999px;font-size:.7rem;font-weight:700}
+.pill-active{background:#dcfce7;color:#15803d;padding:2px 8px;border-radius:999px;font-size:.7rem;font-weight:700}
+
+/* Stats */
+.stat-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.stat-box{background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);padding:16px;text-align:center}
+.stat-num{font-size:1.8rem;font-weight:900}
+.stat-lbl{font-size:.72rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.04em;margin-top:3px}
+
+.tab-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;background:#f1f5f9;padding:8px;border-radius:14px}
+.tab-btn{padding:8px 18px;border:none;border-radius:10px;cursor:pointer;font-size:.85rem;font-weight:600;background:transparent;color:#64748b;transition:all .2s}
+.tab-btn.active{background:#fff;color:#2563eb;box-shadow:0 2px 8px rgba(37,99,235,.15)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:999;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal-box{background:#fff;border-radius:18px;padding:28px;width:min(680px,96vw);max-height:90vh;overflow-y:auto}
+.modal-title{font-size:1.05rem;font-weight:800;margin-bottom:18px;color:#1e293b}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+.btn-cancel{padding:9px 20px;border:1.5px solid #e2e8f0;border-radius:8px;background:#fff;cursor:pointer;font-size:.85rem;font-weight:600;color:#475569}
+
+.toast{position:fixed;bottom:24px;right:24px;background:#1e293b;color:#fff;padding:12px 22px;border-radius:12px;font-size:.87rem;font-weight:600;z-index:9999;transform:translateY(80px);opacity:0;transition:all .3s}
+.toast.show{transform:translateY(0);opacity:1}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-brand">⚡ Workforce Intelligence</div>
+  <div class="nav-info">
+    <a href="admin-dashboard.html" class="btn btn-sm btn-outline">← Dashboard</a>
+    <span id="userName" class="nav-user"></span>
+    <span class="badge badge-admin">Admin / HR</span>
+    <button onclick="logout()" class="btn btn-sm btn-outline">Logout</button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <div style="margin-bottom:20px">
+    <h1 style="font-size:1.5rem;font-weight:900;color:#1e293b">🔍 Registration Flow Tracker</h1>
+    <p style="color:#64748b;font-size:.9rem">Real-time analysis of how registration data flows from form → MySQL → approval</p>
+  </div>
+
+  <!-- Flow Diagram -->
+  <div class="flow-diagram">
+    <div class="flow-step">
+      <div class="flow-icon fi-user">📝</div>
+      <div class="flow-label">Employee</div>
+      <div class="flow-sub">Fills register.html form</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="flow-icon fi-db">🔒</div>
+      <div class="flow-label">POST /api/auth/register</div>
+      <div class="flow-sub">Validates, hashes password, INSERTs to MySQL</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="flow-icon" style="background:linear-gradient(135deg,#fbbf24,#d97706);box-shadow:0 4px 14px rgba(251,191,36,.35)">⏳</div>
+      <div class="flow-label">status = pending</div>
+      <div class="flow-sub">Stored in users table, awaits approval</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="flow-icon fi-admin">✅</div>
+      <div class="flow-label">Admin Approves</div>
+      <div class="flow-sub">PATCH /api/admin/users/:id/approve</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="flow-icon fi-active">🟢</div>
+      <div class="flow-label">status = active</div>
+      <div class="flow-sub">Leave seeded, grade created, notified</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="flow-icon" style="background:linear-gradient(135deg,#0891b2,#06b6d4);box-shadow:0 4px 14px rgba(8,145,178,.35)">🔑</div>
+      <div class="flow-label">Employee Logs In</div>
+      <div class="flow-sub">JWT issued, dashboard loads</div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stat-row" id="statsRow">
+    <div class="stat-box"><div class="stat-num" id="s-total" style="color:#2563eb">–</div><div class="stat-lbl">Total Users</div></div>
+    <div class="stat-box"><div class="stat-num" id="s-active" style="color:#16a34a">–</div><div class="stat-lbl">Active</div></div>
+    <div class="stat-box"><div class="stat-num" id="s-pending" style="color:#ea580c">–</div><div class="stat-lbl">Pending Approval</div></div>
+    <div class="stat-box"><div class="stat-num" id="s-suspended" style="color:#dc2626">–</div><div class="stat-lbl">Suspended</div></div>
+    <div class="stat-box"><div class="stat-num" id="s-today" style="color:#7c3aed">–</div><div class="stat-lbl">Registered Today</div></div>
+  </div>
+
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('pending',this)">⏳ Pending Approvals</button>
+    <button class="tab-btn" onclick="switchTab('all',this)">👥 All Registrations</button>
+    <button class="tab-btn" onclick="switchTab('trace',this)">🔬 Field Trace</button>
+    <button class="tab-btn" onclick="switchTab('dbview',this)">🗄️ DB Records Live</button>
+  </div>
+
+  <!-- PENDING APPROVALS -->
+  <div id="tab-pending" class="tab-panel active">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+      <div style="font-size:.88rem;color:#64748b" id="pendingCount">Loading…</div>
+      <button style="background:#f1f5f9;border:1.5px solid #e2e8f0;border-radius:9px;padding:7px 16px;font-size:.82rem;font-weight:700;cursor:pointer;color:#475569" onclick="loadPending()">⟳ Refresh</button>
+    </div>
+    <div id="pendingList"></div>
+  </div>
+
+  <!-- ALL REGISTRATIONS -->
+  <div id="tab-all" class="tab-panel">
+    <div style="margin-bottom:14px;display:flex;gap:8px;flex-wrap:wrap">
+      <input id="searchUser" placeholder="🔍 Search name or email…" style="padding:8px 14px;border:1.5px solid #e2e8f0;border-radius:9px;font-size:.85rem;width:260px;font-family:inherit" oninput="filterUsers(this.value)">
+      <select id="statusFilter" onchange="filterUsers()" style="padding:8px 12px;border:1.5px solid #e2e8f0;border-radius:9px;font-size:.85rem;font-family:inherit">
+        <option value="">All Statuses</option>
+        <option value="active">Active</option>
+        <option value="pending">Pending</option>
+        <option value="suspended">Suspended</option>
+      </select>
+    </div>
+    <div id="allUsersList"></div>
+  </div>
+
+  <!-- FIELD TRACE -->
+  <div id="tab-trace" class="tab-panel">
+    <div class="card">
+      <h3>🔬 Registration Field Trace — Form → Backend → MySQL</h3>
+      <p style="font-size:.82rem;color:#64748b;margin-bottom:16px">Every field in the registration form, where it goes in the backend, which MySQL column stores it, and current status.</p>
+      <table class="trace-table">
+        <thead>
+          <tr>
+            <th>Form Field</th>
+            <th>HTML ID</th>
+            <th>Sent to API</th>
+            <th>Backend Validates</th>
+            <th>MySQL Column</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Full Name</td><td><span class="field-name">full_name</span></td><td>✅</td><td>✅ Required, trimmed</td><td><span class="field-name">users.full_name</span></td><td class="status-ok">✅ Saved</td></tr>
+          <tr><td>Work Email</td><td><span class="field-name">email</span></td><td>✅</td><td>✅ Format + duplicate check</td><td><span class="field-name">users.email</span></td><td class="status-ok">✅ Saved</td></tr>
+          <tr><td>Password</td><td><span class="field-name">password</span></td><td>✅</td><td>✅ Strength + bcrypt hash</td><td><span class="field-name">users.password_hash</span></td><td class="status-ok">✅ Hashed & Saved</td></tr>
+          <tr><td>Confirm Password</td><td><span class="field-name">confirm_password</span></td><td>❌ Not sent</td><td>✅ Frontend only</td><td>— (not stored)</td><td class="status-ok">✅ Validated frontend only</td></tr>
+          <tr><td>Phone</td><td><span class="field-name">phone</span></td><td>✅</td><td>Optional</td><td><span class="field-name">users.phone</span></td><td class="status-ok">✅ Saved</td></tr>
+          <tr><td>Register As (Role)</td><td><span class="field-name">role_id</span></td><td>✅</td><td>✅ Validates 1–4</td><td><span class="field-name">users.role_id</span></td><td class="status-ok">✅ Saved</td></tr>
+          <tr><td>Department</td><td><span class="field-name">department_id</span></td><td>✅</td><td>Optional, parseInt</td><td><span class="field-name">users.department_id</span></td><td class="status-ok">✅ Saved</td></tr>
+          <tr><td>Designation</td><td><span class="field-name">designation</span></td><td>✅</td><td>Optional</td><td><span class="field-name">users.designation</span></td><td class="status-ok">✅ Saved</td></tr>
+          <tr><td>Grade Level</td><td><span class="field-name">grade_level</span></td><td>✅ <small>(v10)</small></td><td>Optional</td><td><span class="field-name">users.reg_grade_level</span></td><td class="status-ok">✅ Saved (v10)</td></tr>
+          <tr><td>Office Location</td><td><span class="field-name">office_location</span></td><td>✅ <small>(v10)</small></td><td>Optional</td><td><span class="field-name">users.office_location</span></td><td class="status-ok">✅ Saved (v10)</td></tr>
+          <tr><td>Employment Type</td><td><span class="field-name">employment_type</span></td><td>✅ <small>(v10)</small></td><td>Optional, default full_time</td><td><span class="field-name">users.employment_type</span></td><td class="status-ok">✅ Saved (v10)</td></tr>
+          <tr><td>Work Mode</td><td><span class="field-name">work_mode</span></td><td>✅ <small>(v10)</small></td><td>Optional, default office</td><td><span class="field-name">users.work_mode</span></td><td class="status-ok">✅ Saved (v10)</td></tr>
+          <tr><td>Reporting Manager</td><td><span class="field-name">reporting_manager_id</span></td><td>✅ <small>(v10)</small></td><td>Optional, parseInt</td><td><span class="field-name">users.reporting_manager_id</span></td><td class="status-ok">✅ Saved (v10)</td></tr>
+          <tr><td>Emergency Contact Name</td><td><span class="field-name">emergency_name</span></td><td>✅ <small>(v10)</small></td><td>Optional</td><td><span class="field-name">users.emergency_contact_name</span></td><td class="status-ok">✅ Saved (v10)</td></tr>
+          <tr><td>Emergency Contact Phone</td><td><span class="field-name">emergency_phone</span></td><td>✅ <small>(v10)</small></td><td>Optional</td><td><span class="field-name">users.emergency_contact_phone</span></td><td class="status-ok">✅ Saved (v10)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>🔄 Post-Approval Auto-Actions</h3>
+      <table class="trace-table">
+        <thead><tr><th>Action</th><th>Trigger</th><th>Tables Updated</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Leave Balances Seeded</td><td>Admin approves user</td><td><span class="field-name">leave_balances</span> — 5 types</td><td class="status-ok">✅ Auto-seeded</td></tr>
+          <tr><td>User Permissions Created</td><td>Admin approves user</td><td><span class="field-name">user_permissions</span></td><td class="status-ok">✅ Auto-created</td></tr>
+          <tr><td>Grade Entry Created</td><td>Admin approves (if grade set)</td><td><span class="field-name">employee_grades</span></td><td class="status-ok">✅ Auto-created (v10)</td></tr>
+          <tr><td>Approval Timestamp</td><td>Admin approves user</td><td><span class="field-name">users.account_approved_by/at</span></td><td class="status-ok">✅ Stamped (v10)</td></tr>
+          <tr><td>In-App Notification</td><td>Admin approves user</td><td><span class="field-name">alerts</span></td><td class="status-ok">✅ Sent</td></tr>
+          <tr><td>JWT Token Issued</td><td>Employee logs in</td><td>— (stateless JWT)</td><td class="status-ok">✅ 8hr expiry</td></tr>
+          <tr><td>Last Login Updated</td><td>Each login</td><td><span class="field-name">users.last_login</span></td><td class="status-ok">✅ Tracked</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- DB VIEW LIVE -->
+  <div id="tab-dbview" class="tab-panel">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <h3 style="margin:0">🗄️ Live users Table — Most Recent Registrations</h3>
+        <button style="background:#1e293b;color:#e2e8f0;border:none;padding:7px 16px;border-radius:8px;font-size:.8rem;font-weight:700;cursor:pointer" onclick="loadDBView()">⟳ Refresh</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="db-table" id="dbTable">
+          <thead>
+            <tr>
+              <th>user_id</th><th>full_name</th><th>email</th><th>role_id</th>
+              <th>status</th><th>department</th><th>designation</th>
+              <th>grade</th><th>location</th><th>emp_type</th>
+              <th>work_mode</th><th>manager</th><th>emergency_name</th>
+              <th>approved_at</th><th>created_at</th>
+            </tr>
+          </thead>
+          <tbody id="dbBody"><tr><td colspan="15" style="text-align:center;color:#94a3b8;padding:20px">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Reject Modal -->
+<div class="modal-overlay" id="rejectModal">
+  <div class="modal-box" style="max-width:440px">
+    <div class="modal-title">❌ Reject Registration</div>
+    <input type="hidden" id="rejectUserId">
+    <div style="margin-bottom:14px">
+      <label style="font-size:.82rem;font-weight:600;color:#475569;display:block;margin-bottom:5px">Reason for rejection *</label>
+      <textarea id="rejectReason" rows="3" style="width:100%;padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:.87rem;resize:vertical;font-family:inherit" placeholder="e.g. Duplicate account, invalid email domain…"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeRejectModal()">Cancel</button>
+      <button style="background:#dc2626;color:#fff;border:none;padding:9px 22px;border-radius:8px;font-size:.85rem;font-weight:700;cursor:pointer" onclick="confirmReject()">Reject Registration</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = 'http://localhost:5000/api';
+let token = localStorage.getItem('token');
+let role  = parseInt(localStorage.getItem('role_id') || '2');
+if (!token) location.href = 'login.html';
+if (![1,4].includes(role)) { alert('Access restricted to Admin and HR only.'); history.back(); }
+document.getElementById('userName').textContent = localStorage.getItem('full_name') || 'Admin';
+
+function logout() { localStorage.clear(); location.href = 'login.html'; }
+function authFetch(url, opts = {}) {
+  opts.headers = { ...(opts.headers || {}), Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' };
+  return fetch(API + url, opts);
+}
+function toast(msg, ok = true) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.background = ok ? '#16a34a' : '#dc2626';
+  t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3500);
+}
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active'); btn.classList.add('active');
+  if (id === 'all') loadAllUsers();
+  if (id === 'dbview') loadDBView();
+}
+
+const roleName = { 1: 'Admin', 2: 'Employee', 3: 'Manager', 4: 'HR' };
+const roleCls  = { 1: 'rb-admin', 2: 'rb-employee', 3: 'rb-manager', 4: 'rb-hr' };
+const empTypeLabel = { full_time: 'Full-Time', contract: 'Contract', intern: 'Intern', part_time: 'Part-Time' };
+const workModeLabel = { office: 'Office', hybrid: 'Hybrid', remote: 'Remote' };
+const gradeColors = { L1:'#64748b',L2:'#64748b',L3:'#2563eb',L4:'#2563eb',L5:'#7c3aed',L6:'#0891b2',L7:'#16a34a',L8:'#ea580c',L9:'#dc2626',L10:'#b45309',L11:'#dc2626',L12:'#b45309' };
+
+function fieldVal(v, label = '–') {
+  if (v === null || v === undefined || v === '') return `<span class="reg-value empty">${label}</span>`;
+  return `<span class="reg-value">${v}</span>`;
+}
+
+function renderPendingCard(u) {
+  const initials = u.full_name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  const gradeColor = gradeColors[u.reg_grade_level] || '#2563eb';
+  return `
+  <div class="user-card" id="uc-${u.user_id}">
+    <div class="user-header">
+      <div style="display:flex;gap:14px;align-items:flex-start">
+        <div class="user-avatar">${initials}</div>
+        <div>
+          <div class="user-name">${u.full_name}</div>
+          <div class="user-email">✉️ ${u.email} ${u.phone ? '· 📞 ' + u.phone : ''}</div>
+          <div class="user-time">⏰ Registered: ${new Date(u.created_at).toLocaleString()}</div>
+        </div>
+      </div>
+      <span class="role-badge ${roleCls[u.role_id] || 'rb-employee'}">${roleName[u.role_id] || 'Employee'}</span>
+    </div>
+
+    <div class="reg-detail-grid">
+      <div class="reg-field"><div class="reg-label">Department</div>${fieldVal(u.dept_name)}</div>
+      <div class="reg-field"><div class="reg-label">Designation</div>${fieldVal(u.designation)}</div>
+      <div class="reg-field"><div class="reg-label">Grade Level</div>${u.reg_grade_level ? `<span class="reg-value" style="color:${gradeColor}">${u.reg_grade_level}</span>` : fieldVal(null)}</div>
+      <div class="reg-field"><div class="reg-label">Office Location</div>${fieldVal(u.office_location)}</div>
+      <div class="reg-field"><div class="reg-label">Employment Type</div>${fieldVal(empTypeLabel[u.employment_type] || u.employment_type)}</div>
+      <div class="reg-field"><div class="reg-label">Work Mode</div>${fieldVal(workModeLabel[u.work_mode] || u.work_mode)}</div>
+      <div class="reg-field"><div class="reg-label">Reporting Manager</div>${fieldVal(u.manager_name || (u.reporting_manager_id ? 'ID: ' + u.reporting_manager_id : null))}</div>
+      <div class="reg-field"><div class="reg-label">Emergency Contact</div>${fieldVal(u.emergency_contact_name)}</div>
+      <div class="reg-field"><div class="reg-label">Emergency Phone</div>${fieldVal(u.emergency_contact_phone)}</div>
+    </div>
+
+    <div style="font-size:.74rem;color:#64748b;margin-bottom:12px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px 12px">
+      📋 <strong>Approval will trigger:</strong> Leave balances (5 types) · User permissions · 
+      ${u.reg_grade_level ? `Grade entry (${u.reg_grade_level}) · ` : ''}In-app notification
+    </div>
+
+    <div class="action-row">
+      <button class="btn-approve" onclick="approveUser(${u.user_id}, '${u.full_name.replace(/'/g,"\\'")}')">
+        ✅ Approve & Activate
+      </button>
+      <button class="btn-reject" onclick="openRejectModal(${u.user_id})">
+        ❌ Reject
+      </button>
+    </div>
+  </div>`;
+}
+
+async function loadPending() {
+  const el = document.getElementById('pendingList');
+  const ct = document.getElementById('pendingCount');
+  el.innerHTML = '<div style="color:#94a3b8;text-align:center;padding:32px">Loading…</div>';
+  try {
+    const r = await authFetch('/admin/users/pending');
+    const data = await r.json();
+    document.getElementById('s-pending').textContent = Array.isArray(data) ? data.length : '–';
+    if (!Array.isArray(data) || !data.length) {
+      el.innerHTML = '<div style="text-align:center;padding:40px;color:#94a3b8;font-size:.9rem">✅ No pending registrations — all caught up!</div>';
+      ct.textContent = '0 pending approvals';
+      return;
+    }
+    ct.textContent = data.length + ' registration' + (data.length > 1 ? 's' : '') + ' awaiting approval';
+    el.innerHTML = data.map(u => renderPendingCard(u)).join('');
+    loadStats();
+  } catch (e) {
+    el.innerHTML = '<div style="color:#dc2626;padding:20px">Error loading pending users. Make sure backend is running.</div>';
+  }
+}
+
+async function approveUser(id, name) {
+  if (!confirm(`Approve and activate account for ${name}?`)) return;
+  try {
+    const r = await authFetch(`/admin/users/${id}/approve`, { method: 'PATCH' });
+    const d = await r.json();
+    if (r.ok) {
+      toast(`✅ ${name} approved! Leave seeded, account active.`);
+      document.getElementById('uc-' + id)?.remove();
+      loadStats();
+      loadPending();
+    } else {
+      toast(d.message || 'Approval failed', false);
+    }
+  } catch (e) {
+    toast('Network error — check backend', false);
+  }
+}
+
+function openRejectModal(id) {
+  document.getElementById('rejectUserId').value = id;
+  document.getElementById('rejectReason').value = '';
+  document.getElementById('rejectModal').classList.add('open');
+}
+function closeRejectModal() { document.getElementById('rejectModal').classList.remove('open'); }
+async function confirmReject() {
+  const id = document.getElementById('rejectUserId').value;
+  const reason = document.getElementById('rejectReason').value.trim();
+  if (!reason) return toast('Please enter a rejection reason', false);
+  const r = await authFetch(`/admin/users/${id}/reject`, { method: 'PATCH', body: JSON.stringify({ reason }) });
+  const d = await r.json();
+  r.ok ? (toast('Registration rejected'), closeRejectModal(), loadPending()) : toast(d.message || 'Error', false);
+}
+
+// All users
+let allUsersCache = [];
+async function loadAllUsers() {
+  const el = document.getElementById('allUsersList');
+  el.innerHTML = '<div style="color:#94a3b8;text-align:center;padding:32px">Loading…</div>';
+  try {
+    const r = await authFetch('/auth/users');
+    allUsersCache = await r.json();
+    renderAllUsers(allUsersCache);
+    loadStats();
+  } catch (e) {
+    el.innerHTML = '<div style="color:#dc2626;padding:20px">Error loading users.</div>';
+  }
+}
+
+function filterUsers(val) {
+  const q   = (val || document.getElementById('searchUser').value || '').toLowerCase();
+  const st  = document.getElementById('statusFilter').value;
+  const filtered = allUsersCache.filter(u =>
+    (!q || u.full_name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)) &&
+    (!st || u.status === st)
+  );
+  renderAllUsers(filtered);
+}
+
+function renderAllUsers(users) {
+  const el = document.getElementById('allUsersList');
+  if (!users.length) { el.innerHTML = '<div style="color:#94a3b8;text-align:center;padding:32px">No users found.</div>'; return; }
+  el.innerHTML = `<table class="trace-table">
+    <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Dept</th><th>Designation</th><th>Registered</th></tr></thead>
+    <tbody>${users.map(u => `
+      <tr>
+        <td style="color:#94a3b8">${u.user_id}</td>
+        <td style="font-weight:700;color:#1e293b">${u.full_name}</td>
+        <td style="color:#64748b">${u.email}</td>
+        <td><span class="role-badge ${roleCls[u.role_id]||'rb-employee'}" style="font-size:.68rem;padding:2px 8px">${roleName[u.role_id]||'–'}</span></td>
+        <td><span style="padding:2px 9px;border-radius:999px;font-size:.7rem;font-weight:700;${u.status==='active'?'background:#dcfce7;color:#15803d':u.status==='pending'?'background:#fef9c3;color:#854d0e':'background:#fee2e2;color:#991b1b'}">${u.status.toUpperCase()}</span></td>
+        <td style="color:#64748b">${u.dept_name||'–'}</td>
+        <td style="color:#64748b">${u.designation||'–'}</td>
+        <td style="color:#94a3b8;font-size:.75rem">${new Date(u.created_at).toLocaleDateString()}</td>
+      </tr>`).join('')}
+    </tbody>
+  </table>`;
+}
+
+// DB live view
+async function loadDBView() {
+  const body = document.getElementById('dbBody');
+  body.innerHTML = '<tr><td colspan="15" style="text-align:center;color:#94a3b8;padding:16px">Loading…</td></tr>';
+  try {
+    const r = await authFetch('/auth/users?limit=30');
+    const users = await r.json();
+    if (!users.length) { body.innerHTML = '<tr><td colspan="15" style="text-align:center;color:#94a3b8;padding:16px">No records</td></tr>'; return; }
+    body.innerHTML = users.slice(0, 30).map(u => `
+      <tr>
+        <td>${u.user_id}</td>
+        <td style="font-weight:600;color:#1e293b">${u.full_name}</td>
+        <td>${u.email}</td>
+        <td>${u.role_id}</td>
+        <td><span style="padding:1px 7px;border-radius:999px;font-size:.68rem;font-weight:700;${u.status==='active'?'background:#dcfce7;color:#15803d':'background:#fef9c3;color:#854d0e'}">${u.status}</span></td>
+        <td>${u.dept_name||'<span class="null-val">NULL</span>'}</td>
+        <td>${u.designation||'<span class="null-val">NULL</span>'}</td>
+        <td>${u.reg_grade_level||'<span class="null-val">NULL</span>'}</td>
+        <td>${u.office_location||'<span class="null-val">NULL</span>'}</td>
+        <td>${u.employment_type||'<span class="null-val">NULL</span>'}</td>
+        <td>${u.work_mode||'<span class="null-val">NULL</span>'}</td>
+        <td>${u.reporting_manager_id||'<span class="null-val">NULL</span>'}</td>
+        <td>${u.emergency_contact_name||'<span class="null-val">NULL</span>'}</td>
+        <td>${u.account_approved_at ? new Date(u.account_approved_at).toLocaleDateString() : '<span class="null-val">NULL</span>'}</td>
+        <td>${new Date(u.created_at).toLocaleDateString()}</td>
+      </tr>`).join('');
+  } catch (e) {
+    body.innerHTML = '<tr><td colspan="15" style="color:#dc2626;padding:16px;text-align:center">Error loading — check backend connection</td></tr>';
+  }
+}
+
+async function loadStats() {
+  try {
+    const r = await authFetch('/auth/users');
+    const users = await r.json();
+    if (!Array.isArray(users)) return;
+    const today = new Date().toDateString();
+    document.getElementById('s-total').textContent     = users.length;
+    document.getElementById('s-active').textContent    = users.filter(u => u.status === 'active').length;
+    document.getElementById('s-pending').textContent   = users.filter(u => u.status === 'pending').length;
+    document.getElementById('s-suspended').textContent = users.filter(u => u.status === 'suspended').length;
+    document.getElementById('s-today').textContent     = users.filter(u => new Date(u.created_at).toDateString() === today).length;
+  } catch (e) {}
+}
+
+// Init
+loadPending();
+loadStats();
+</script>
+</body>
+</html>
